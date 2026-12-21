@@ -7,6 +7,7 @@ import Destinations from '@/components/Destinations'
 import { PLAY_ART } from '@/components/playArt'
 import { addDays, todayStr } from '@/lib/cities'
 import { getDestinationInfo } from '@/lib/destinations'
+import { STATIC_DEMO } from '@/lib/staticMode'
 
 type Theme = 'light' | 'dark'
 const THEME_KEY = 'roamfly-app-theme'
@@ -80,6 +81,11 @@ export default function App() {
       </nav>
 
       <main>
+        {STATIC_DEMO && (
+          <div className="demo-banner">
+            <b>GitHub Pages 静态演示版</b> · 实时机票 / 景点 / 住宿 / 高铁 / 天气需要运行本地后端 <code>node server.js</code>（或部署后端）。当前机票为示例模型，景点为构建时快照（6 个精选城市）。
+          </div>
+        )}
         <Hero />
         <Planner seed={seed} theme={theme} onDestinationChange={id => setDestSync(s => ({ city: id, nonce: s.nonce + 1 }))} />
         <Destinations theme={theme} onSearch={searchDestination} syncCity={destSync.city} syncNonce={destSync.nonce} />

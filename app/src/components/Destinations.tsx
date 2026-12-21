@@ -5,6 +5,8 @@ import PoiMap from './PoiMap'
 import { DEST_ORDER, getDestinationInfo, poiDuration, poiPhotoTip, poiTip, type DestinationInfo } from '@/lib/destinations'
 import { addDays, CITIES, todayStr } from '@/lib/cities'
 import { fetchHotels, fetchPois, type Hotel, type Poi } from '@/lib/flyai'
+import { STATIC_DEMO } from '@/lib/staticMode'
+import { FALLBACK_POIS } from '@/lib/fallbackPois'
 
 type Theme = 'light' | 'dark'
 type Weather = { current?: { temperature_2m?: number; weather_code?: number }; daily?: { time: string[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max: number[] }; fetchedAt?: string }
@@ -66,7 +68,12 @@ export default function Destinations({ theme, onSearch, syncCity, syncNonce }: {
         const items = j.items.slice(0, 10)
         setPois(items); setSelected(items.slice(0, 4).map(p => p.id))
       } else setPoiError(j.error || 'FlyAI 未返回景点数据')
-    }).catch(() => { if (!ac.signal.aborted) setPoiError('景点数据加载失败，请确认本地服务已启动') }).finally(() => { if (!ac.signal.aborted) setPoiLoading(false) })
+    }).catch(() => {
+      if (ac.signal.aborted) return
+      const fb = FALLBACK_POIS[city] || []
+      if (STATIC_DEMO && fb.length) { setPois(fb); setSelected(fb.slice(0, 4).map(p => p.id)); setPoiError('') }
+      else setPoiError(STATIC_DEMO ? 'GitHub Pages 静态演示只包含 6 个精选城市的离线景点；本地运行 node server.js 可查实时景点。' : '景点数据加载失败，请确认本地服务已启动')
+    }).finally(() => { if (!ac.signal.aborted) setPoiLoading(false) })
 
     fetch(`/api/weather?city=${info.id}`, { signal: ac.signal }).then(r => r.json()).then(j => {
       if (ac.signal.aborted) return

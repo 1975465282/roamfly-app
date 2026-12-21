@@ -10,3 +10,5 @@ tools/
 _*
 *.log
 Thumbs.db
+app/dist-pages/
+

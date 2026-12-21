@@ -1,4 +1,5 @@
 import { addDays, CITIES, flightFee, getGroundNear, getStopHubs, groundInfo, type FlightOffer, type Plan, type PlanLeg, type Query } from './cities'
+import { STATIC_DEMO } from './staticMode'
 
 export type FlightApiResponse = { ok: boolean; source?: string; items?: FlightOffer[]; error?: string }
 export type Poi = {
@@ -12,6 +13,7 @@ export type Hotel = {
 export type HotelApiResponse = { ok: boolean; source?: string; items?: Hotel[]; error?: string }
 
 async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  if (STATIC_DEMO) throw new Error('静态演示模式：实时接口未连接')
   const r = await fetch(url, { signal })
   let j: T
   try { j = await r.json() as T } catch { throw new Error('接口返回异常') }

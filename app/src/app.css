@@ -654,3 +654,9 @@ button:active, .btn-primary:active, .link-arrow:active, .chip:active, .attr-chip
 .random-actions .link-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; }
 .random-actions span { font-size: 11px; color: var(--tile-muted); }
 @media (max-width: 1100px) { .discover-grid { grid-template-columns: 1fr; } }
+
+/* GitHub Pages static-demo notice */
+.demo-banner { position: relative; z-index: 1; margin-top: 48px; padding: 10px 16px; background: #1d1d1f; color: #ffffff; text-align: center; font-size: 12px; line-height: 1.5; letter-spacing: 0; }
+.demo-banner b { color: #ffffff; font-weight: 600; }
+.demo-banner code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; background: rgba(255, 255, 255, .14); padding: 1px 5px; border-radius: 4px; }
+@media print { .demo-banner { display: none; } }

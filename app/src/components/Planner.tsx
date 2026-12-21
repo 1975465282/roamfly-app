@@ -6,6 +6,7 @@ import AirportPicker from './AirportPicker'
 import { addDays, buildSamplePlans, CITIES, cnDate, durText, fmt, todayStr, type Plan, type Query, type Trip } from '@/lib/cities'
 import { buildRealPlans, type FlightOffer } from '@/lib/flyai'
 import { DISCOVER_THEMES, discoverByTheme, type DiscoverTheme, type Recommendation } from '@/lib/discover'
+import { STATIC_DEMO } from '@/lib/staticMode'
 
 export type PlannerSeed = Query & { nonce: number }
 type Theme = 'light' | 'dark'
@@ -182,7 +183,7 @@ export default function Planner({ seed, theme, onDestinationChange }: { seed: Pl
       else if (themeArg.kind === 'random') setRandomPick(recs[Math.floor(Math.random() * recs.length)])
     } catch (e) {
       if (ac.signal.aborted || token !== discoverReq.current) return
-      setDiscoverError('FlyAI 暂时不可用：' + (e instanceof Error ? e.message : '未知错误'))
+      setDiscoverError(STATIC_DEMO ? 'GitHub Pages 静态演示模式不支持实时「随便飞」查询；本地运行 node server.js 可体验完整功能。' : 'FlyAI 暂时不可用：' + (e instanceof Error ? e.message : '未知错误'))
     } finally {
       if (token === discoverReq.current) setDiscoverLoading(false)
     }
