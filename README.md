@@ -4,6 +4,14 @@
 
 > 本版从「单文件 Apple 风格稿」升级为 React + Vite 应用，因为 Liquid Glass 按钮是 shadcn/React 组件（含 WebGL2 玻璃引擎）。旧单文件稿已完整备份在 `roamfly-apple/`。
 
+## 在线访问（GitHub）
+
+- **GitHub 仓库**：https://github.com/1975465282/roamfly
+- **GitHub Pages 静态演示**：https://1975465282.github.io/roamfly/ （可直接发给朋友）
+
+> GitHub Pages 只能托管静态文件，无法运行 `server.js`（FlyAI CLI / 12306 / 天气代理），所以 Pages 版构建时设置了 `VITE_STATIC_DEMO=1`，自动进入**静态演示模式**：机票为示例模型，景点使用 6 个精选城市的构建时 FlyAI 快照，天气为季节参考；界面、亮暗主题、Liquid Glass 按钮、地图和随便飞入口仍可查看，但实时机票/景点/住宿/高铁/天气/随便飞需要本地运行 `node server.js` 或把后端部署到服务器。页面顶部会有明确提示。
+> 构建 Pages 分支：`cd app; $env:VITE_STATIC_DEMO='1'; npx vite build --base=/roamfly/ --outDir=dist-pages`，再把 `dist-pages/` 推到 `gh-pages` 分支。
+
 ## 快速开始
 
 环境：Node.js ≥ 20（FlyAI CLI 要求 ≥ 18），Windows / macOS 均可。
