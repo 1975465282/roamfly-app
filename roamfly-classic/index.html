@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>绕飞 RoamFly · 把中转，变成旅程</title>
+  <meta name="description" content="绕飞 RoamFly：一次搜索比较直飞、中转、多玩一程、回旋镖、开口程，找出最便宜、最快、最划算的路线。演示原型，示例运价。">
+  <meta name="theme-color" content="#0b3b34">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="绕飞 RoamFly 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M21.5 2.5 2.8 10.2l6.6 2.4 2.4 6.6 2.9-6.3 6.8-10.4Z"/><path d="m9.4 12.6 4.8-4.8"/></svg>
+        </span>
+        <span class="brand-name">绕飞 <small>RoamFly</small></span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="#search">搜票</a>
+        <a href="#results">路线</a>
+        <a href="#travel-styles">怎么玩</a>
+        <a href="#plays">机票玩法</a>
+        <a href="#data">数据说明</a>
+      </nav>
+      <span class="demo-pill">演示原型 · 示例运价</span>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <svg class="hero-art" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d9f26b" stop-opacity="0"/>
+          <stop offset=".55" stop-color="#d9f26b" stop-opacity=".85"/>
+          <stop offset="1" stop-color="#ff8a65" stop-opacity=".9"/>
+        </linearGradient>
+      </defs>
+      <circle cx="1010" cy="120" r="180" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="1"/>
+      <circle cx="1010" cy="120" r="300" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+      <circle cx="1010" cy="120" r="430" fill="none" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+      <path d="M520 520 C 680 330, 820 170, 1150 96" fill="none" stroke="url(#arcGrad)" stroke-width="2" stroke-dasharray="5 9"/>
+      <path d="M690 560 C 850 430, 990 350, 1210 350" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.5" stroke-dasharray="3 8"/>
+      <path d="M870 560 C 960 420, 1040 280, 1210 214" fill="none" stroke="rgba(217,242,107,.3)" stroke-width="1.5" stroke-dasharray="3 8"/>
+      <circle cx="716" cy="362" r="5" fill="#d9f26b"/>
+      <circle cx="972" cy="182" r="4" fill="#ff8a65"/>
+      <circle cx="1096" cy="104" r="6" fill="#d9f26b"/>
+      <g transform="translate(1104 62) rotate(-14)" fill="#d9f26b" stroke="none"><path d="M25 2 2 12l9 3.5 4.5 9L19 15l6-2.5z"/></g>
+    </svg>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">FLIGHT HACKING, SIMPLIFIED</p>
+        <h1>把中转，<br><em>变成旅程。</em></h1>
+        <p class="hero-lede">一次搜索，同时比较直飞、多玩一程、回旋镖与开口程。<br>找出最便宜、最快，也最会玩的那条路。</p>
+      </div>
+      <div class="hero-side" aria-label="产品速览">
+        <div class="hero-stat"><span class="stat-num">5</span><span class="stat-label">种路线玩法<small>直飞 · 中转 · 多玩一程 · 回旋镖 · 开口程</small></span></div>
+        <div class="hero-stat"><span class="stat-num" id="stat-cities">130</span><span class="stat-label">座城市与机场<small>内置示例运价模型</small></span></div>
+        <div class="hero-stat"><span class="stat-num">3</span><span class="stat-label">个推荐位<small>最便宜 · 最快 · 最划算</small></span></div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main">
+    <section class="search-section" id="search" aria-label="机票搜索">
+      <div class="container">
+        <form class="search-card" id="search-form" novalidate>
+          <div class="search-top">
+            <div class="trip-toggle" role="group" aria-label="行程类型">
+              <button type="button" class="trip-btn active" data-trip="round" aria-pressed="true">往返</button>
+              <button type="button" class="trip-btn" data-trip="oneway" aria-pressed="false">单程</button>
+            </div>
+            <div class="pref-toggle" role="group" aria-label="排序偏好">
+              <span class="pref-label">排序</span>
+              <button type="button" class="pref-btn active" data-pref="value" aria-pressed="true">综合推荐</button>
+              <button type="button" class="pref-btn" data-pref="price" aria-pressed="false">价格最低</button>
+              <button type="button" class="pref-btn" data-pref="time" aria-pressed="false">时间最短</button>
+            </div>
+          </div>
+          <div class="search-grid">
+            <div class="route-pair">
+              <label class="field">
+                <span class="field-label">出发地</span>
+                <select id="from-select" aria-label="出发地"></select>
+              </label>
+              <button type="button" class="swap-btn" id="swap-btn" aria-label="交换出发地和目的地" title="交换出发地和目的地">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>
+              </button>
+              <label class="field">
+                <span class="field-label">想去哪里</span>
+                <select id="to-select" aria-label="目的地"></select>
+              </label>
+            </div>
+            <div class="date-pair" id="date-pair">
+              <label class="field">
+                <span class="field-label">出发日期</span>
+                <input type="date" id="depart-date" aria-label="出发日期">
+              </label>
+              <label class="field" id="return-field">
+                <span class="field-label">返程日期</span>
+                <input type="date" id="return-date" aria-label="返程日期">
+              </label>
+            </div>
+            <button type="submit" class="btn-primary" id="search-btn">
+              <span>搜索省钱路线</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div class="search-foot">
+            <div class="search-foot-left">
+              <button type="button" class="map-open-btn" id="open-map">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4Z"/><path d="M9 4v13M15 7v13"/></svg>
+                <span>在地图上选城市</span>
+              </button>
+              <label class="risky-toggle">
+                <input type="checkbox" id="show-risky">
+                <span>显示高风险玩法（甩尾 / 弃程）</span>
+              </label>
+            </div>
+            <span class="search-hint" id="search-hint">机票为示例预估（含机建燃油）；高铁票价来自 12306 实时查询。</span>
+          </div>
+        </form>
+        <div class="quick-routes" id="quick-routes" aria-label="快捷示例">
+          <span class="quick-label">试试看</span>
+          <button type="button" data-quick="SHA-PEK">上海 ⇄ 北京 <small>看 12306 高铁实时价</small></button>
+          <button type="button" data-quick="SHA-TYO">上海 ⇄ 东京 <small>国际玩法</small></button>
+          <button type="button" data-quick="CAN-CTU">广州 ⇄ 成都 <small>多玩一程</small></button>
+          <button type="button" data-quick="SZX-XMN">深圳 ⇄ 厦门 <small>回旋镖</small></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="results container" aria-live="polite" hidden>
+      <div class="results-head">
+        <div>
+          <p class="eyebrow dark">YOUR ROUTES</p>
+          <h2 id="results-title">上海 ⇄ 东京</h2>
+          <p class="results-sub" id="results-sub"></p>
+        </div>
+        <div class="results-meta" id="results-meta"></div>
+      </div>
+      <div id="highlights" class="highlights"></div>
+      <div class="results-toolbar">
+        <div id="filters" class="chips" role="group" aria-label="按玩法筛选"></div>
+        <div id="sort-note" class="sort-note"></div>
+      </div>
+      <div id="plans" class="plans"></div>
+      <p id="empty" class="empty" hidden>这个筛选下暂时没有路线，换一个玩法看看。</p>
+      <div id="rail-panel" class="rail-panel" hidden></div>
+    </section>
+
+    <section class="section styles-section" id="travel-styles">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow dark">STEP 01 · 先选对玩法</p>
+          <h2>你想要的旅行，<em>是哪一种？</em></h2>
+          <p class="section-lede">先定节奏，再定机票。选一个玩法，我们会把返程日期调到合适的时长，并给出一份可以直接照抄的行程模板。</p>
+        </div>
+        <div class="style-layout">
+          <div class="style-cards" id="style-cards" role="tablist" aria-label="旅行节奏"></div>
+          <div class="style-detail" id="style-detail" aria-live="polite"></div>
+        </div>
+        <div class="guide-grid" id="guide-grid"></div>
+      </div>
+    </section>
+
+    <section class="section plays-section" id="plays">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow dark">STEP 02 · 机票玩法百科</p>
+          <h2>同样的预算，<em>多玩一座城。</em></h2>
+          <p class="section-lede">下面这些是市面上常见的机票玩法。我们把规则、风险和适合的人都写清楚了——省钱的底线，是不踩坑。</p>
+        </div>
+        <div class="plays-grid" id="plays-grid"></div>
+        <div class="plays-excluded"><strong>我们默认不推荐：</strong>隐藏城市 / 弃程 / 甩尾。故意不乘某段机票违反航司运输合同，可能导致后续航段取消、里程作废、行李无法托运甚至被追偿。想了解可以打开上方“显示高风险玩法”，但请自行判断风险；本工具只做信息展示。</div>
+      </div>
+    </section>
+
+    <section class="section data-section" id="data">
+      <div class="container">
+        <div class="data-card">
+          <div class="data-copy">
+            <p class="eyebrow">关于数据 · BE HONEST</p>
+            <h2>现在是原型，<br>价格是<em>示例</em>的。</h2>
+            <p>页面里的价格由内置运价模型生成，用来验证“多玩法比价 + 推荐排序”好不好用，<strong>不是航司或 OTA 的实时报价，也不能用于购票</strong>。</p>
+            <p>要变成真正可用的产品，下一步是接入实时运价：例如 Amadeus Self-Service 的 Flight Offers Search（支持多城市搜索，测试环境数据有限，生产环境按量计费），或与航司 / 聚合商签约的 API；并由后端代理保管密钥、缓存报价、校验最终含税价与退改签规则。</p>
+          </div>
+          <ol class="data-steps">
+            <li><span>01</span><div><strong>实时运价 API（待接入）</strong><p>直飞 / 中转 / 多城报价、税费、舱位与票规。</p></div></li>
+            <li><span>02</span><div><strong>后端代理</strong><p>密钥不进前端；缓存、限流、错误兜底。</p></div></li>
+            <li><span>03</span><div><strong>玩法生成器（已有）</strong><p>多玩一程、回旋镖、开口程的候选构造与评分。</p></div></li>
+            <li><span>04</span><div><strong>深链到航司 / OTA</strong><p>展示含税总价与票规，跳转官方渠道下单。</p></div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>绕飞 RoamFly · 原型 v0.1 · 示例数据，不构成购票建议</span>
+      <nav class="footer-links" aria-label="页脚导航">
+        <a href="#search">搜票</a>
+        <a href="#travel-styles">怎么玩</a>
+        <a href="#plays">机票玩法</a>
+        <a href="#data">数据说明</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="map-modal" id="map-modal" hidden role="dialog" aria-modal="true" aria-labelledby="map-title">
+    <div class="map-backdrop" data-close-map></div>
+    <div class="map-dialog">
+      <div class="map-head">
+        <div>
+          <p class="eyebrow dark">PICK ON MAP</p>
+          <h3 id="map-title">在地图上选城市</h3>
+        </div>
+        <button type="button" class="map-close" data-close-map aria-label="关闭地图">×</button>
+      </div>
+      <div class="map-tools">
+        <div class="map-role" role="group" aria-label="选择要设置的城市">
+          <button type="button" class="map-role-btn active" data-role="from" aria-pressed="true">设为出发地</button>
+          <button type="button" class="map-role-btn" data-role="to" aria-pressed="false">设为目的地</button>
+        </div>
+        <div class="map-regions" id="map-regions" role="group" aria-label="地图区域"></div>
+        <div class="map-search-wrap">
+          <input id="map-search" type="search" placeholder="搜索城市或机场代码" autocomplete="off" aria-label="搜索城市或机场代码">
+          <div id="map-search-results" class="map-search-results" hidden></div>
+        </div>
+      </div>
+      <div class="map-canvas-wrap">
+        <svg id="map-svg" viewBox="0 0 1000 500" role="img" aria-label="世界地图，点击城市圆点选择"></svg>
+        <div class="map-zoom">
+          <button type="button" id="map-zoom-in" aria-label="放大">＋</button>
+          <button type="button" id="map-zoom-out" aria-label="缩小">－</button>
+          <button type="button" id="map-reset">重置</button>
+        </div>
+        <div class="map-tooltip" id="map-tooltip" hidden></div>
+      </div>
+      <div class="map-hint">
+        <span>滚轮缩放 · 拖动平移 · 点击圆点选择</span>
+        <span id="map-current"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="cities-extra.js"></script>
+  <script src="map-data.js"></script>
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

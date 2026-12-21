@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>ROAMFLY — Turn every layover into a journey.</title>
+<meta name="description" content="ROAMFLY 绕飞：把中转变成旅程。单文件 SpaceX 风格设计稿，含多玩法机票比价、目的地行程、实时高铁与天气接口。">
+<style>
+/* ROAMFLY · SpaceX-inspired single-file design study
+   Tokens only: #000 #fff #111 #242424 #6b6b6b #101114 #f0f0fa #0a0a0a #3a3a3f #e0e0e8 #5a5a5f */
+:root,
+html[data-theme="dark"] {
+  --canvas: #000000;
+  --surface: #111111;
+  --hairline: #242424;
+  --ink: #ffffff;
+  --muted: #6b6b6b;
+  --accent: #ffffff;
+  --accent-ink: #101114;
+  --surface-2: #0a0a0a;
+  --line-strong: #3a3a3f;
+  --mute-2: #5a5a5f;
+  --on-accent-mute: #f0f0fa;
+  --grid: rgba(255, 255, 255, .08);
+  --font-display: "D-DIN-Bold", "DIN Alternate", "Bahnschrift", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "D-DIN", "Bahnschrift", "Segoe UI", "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  --canvas: #ffffff;
+  --surface: #f0f0fa;
+  --hairline: #e0e0e8;
+  --ink: #000000;
+  --muted: #5a5a5f;
+  --accent: #000000;
+  --accent-ink: #ffffff;
+  --surface-2: #f0f0fa;
+  --line-strong: #6b6b6b;
+  --mute-2: #5a5a5f;
+  --on-accent-mute: #f0f0fa;
+  --grid: rgba(0, 0, 0, .08);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--canvas); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--ink); color: var(--canvas); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+img, svg { max-width: 100%; }
+[hidden] { display: none !important; }
+
+.wrap { width: min(1280px, calc(100% - 48px)); margin: 0 auto; }
+@media (max-width: 640px) { .wrap { width: calc(100% - 32px); } }
+
+/* ---------- nav ---------- */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 72px;
+  display: flex; align-items: center; color: #ffffff;
+  border-bottom: 1px solid transparent; transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.nav-inner { width: min(1440px, calc(100% - 48px)); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.nav.scrolled { background: var(--canvas); color: var(--ink); border-bottom-color: var(--hairline); }
+.nav-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: 2.4px; text-transform: uppercase; white-space: nowrap; }
+.nav-brand svg { width: 28px; height: 28px; flex: 0 0 auto; }
+.nav-links { display: flex; align-items: center; gap: 28px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 1.8px; text-transform: uppercase; }
+.nav-links a { opacity: .8; padding: 6px 0; border-bottom: 1px solid transparent; }
+.nav-links a:hover { opacity: 1; border-bottom-color: currentColor; }
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn { width: 36px; height: 36px; border-radius: 32px; border: 1px solid currentColor; background: transparent; color: inherit; display: grid; place-items: center; padding: 0; }
+.icon-btn svg { width: 16px; height: 16px; }
+html[data-theme="dark"] .icon-moon { display: none; }
+html[data-theme="light"] .icon-sun { display: none; }
+.print-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid currentColor; border-radius: 32px; background: transparent; color: inherit; padding: 9px 16px; font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 1.8px; text-transform: uppercase; white-space: nowrap; }
+.print-btn svg { width: 14px; height: 14px; }
+.nav:not(.scrolled) .icon-btn, .nav:not(.scrolled) .print-btn { border-color: rgba(255, 255, 255, .45); }
+.nav:not(.scrolled) .icon-btn:hover, .nav:not(.scrolled) .print-btn:hover { background: #ffffff; color: #101114; border-color: #ffffff; }
+.nav.scrolled .icon-btn:hover, .nav.scrolled .print-btn:hover { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+
+/* ---------- hero ---------- */
+.hero { position: relative; min-height: 100svh; background: #000000; color: #ffffff; overflow: hidden; display: flex; flex-direction: column; }
+.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.hero-content { position: relative; z-index: 2; width: min(1280px, calc(100% - 48px)); margin: 0 auto; padding: clamp(132px, 19vh, 190px) 0 150px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.hero-eyebrow { margin: 0 0 24px; display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 2.4px; text-transform: uppercase; color: #ffffff; }
+.hero-eyebrow::before { content: ""; width: 32px; height: 1px; background: currentColor; flex: 0 0 auto; }
+.hero h1 { margin: 0; max-width: 1140px; font-family: var(--font-display); font-weight: 700; font-size: clamp(44px, 8.1vw, 116px); line-height: .96; letter-spacing: 1.6px; text-transform: uppercase; color: #ffffff; }
+.hero-cn { margin: 32px 0 0; font-size: clamp(18px, 1.6vw, 23px); font-weight: 700; letter-spacing: 2px; line-height: 1.4; color: #ffffff; }
+.hero-lede { margin: 14px 0 0; max-width: 540px; font-size: 15px; line-height: 1.8; color: #ffffff; opacity: .68; }
+.hero-cta { align-self: flex-start; margin-top: 36px; display: inline-flex; align-items: center; gap: 12px; border: 1px solid #ffffff; border-radius: 32px; padding: 13px 24px; background: transparent; color: #ffffff; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; transition: background .2s ease, color .2s ease; }
+.hero-cta svg { width: 14px; height: 14px; }
+.hero-cta:hover { background: #ffffff; color: #101114; }
+.hero-telemetry { position: relative; z-index: 2; width: min(1440px, calc(100% - 48px)); margin: 0 auto; padding: 0 0 28px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; color: #ffffff; }
+.hero-stats { display: flex; gap: 36px; }
+.hero-stats div { display: flex; flex-direction: column; gap: 4px; }
+.hero-stats b { font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: 1.6px; line-height: 1; }
+.hero-stats span { font-family: var(--font-display); font-weight: 700; font-size: 9px; letter-spacing: 1.8px; text-transform: uppercase; color: #6b6b6b; }
+.hero-scroll { font-family: var(--font-display); font-weight: 700; font-size: 9px; letter-spacing: 1.8px; text-transform: uppercase; color: #6b6b6b; white-space: nowrap; }
+.star { animation: twinkle 4s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .95; } }
+
+/* ---------- manifesto ---------- */
+.manifesto { position: relative; min-height: 88svh; background: #000000; color: #ffffff; overflow: hidden; display: flex; align-items: center; }
+.manifesto-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.manifesto-content { position: relative; z-index: 2; width: min(1280px, calc(100% - 48px)); margin: 0 auto; padding: 120px 0; }
+.manifesto h2 { margin: 0; max-width: 900px; font-family: var(--font-display); font-weight: 700; font-size: clamp(42px, 7.4vw, 110px); line-height: .96; letter-spacing: 1.6px; text-transform: uppercase; color: #ffffff; }
+.manifesto p.manifesto-copy { max-width: 480px; margin: 28px 0 0; font-size: 15px; line-height: 1.8; color: #ffffff; opacity: .7; }
+.ghost-link { display: inline-flex; align-items: center; gap: 10px; margin-top: 32px; padding: 11px 20px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 32px; color: #ffffff; font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.ghost-link:hover { background: #ffffff; color: #101114; border-color: #ffffff; }
+
+/* ---------- section basics ---------- */
+.section { position: relative; padding: clamp(80px, 9vw, 132px) 0; background: var(--canvas); color: var(--ink); scroll-margin-top: 72px; }
+.section + .section { border-top: 1px solid var(--hairline); }
+.eyebrow { margin: 0 0 20px; display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 2.4px; text-transform: uppercase; color: var(--muted); }
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; flex: 0 0 auto; }
+.display { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(38px, 5.2vw, 78px); line-height: .96; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink); }
+.section-lede { max-width: 640px; margin: 24px 0 0; color: var(--muted); font-size: 15px; line-height: 1.85; }
+.panel { background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 24px; }
+.panel-title { margin: 0 0 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.panel-title b { color: var(--ink); font-weight: 700; }
+
+/* ---------- planner ---------- */
+.planner-grid { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 24px; margin-top: 48px; align-items: start; }
+.field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.field label, .field-label { font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); }
+.field select, .field input { width: 100%; height: 46px; background: var(--canvas); border: 1px solid var(--hairline); border-radius: 16px; padding: 0 14px; color: var(--ink); outline: none; appearance: none; -webkit-appearance: none; font-size: 14px; }
+.field select:focus, .field input:focus { border-color: var(--ink); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field-row .field { margin-bottom: 0; }
+.swap-row { display: flex; justify-content: flex-end; margin: -6px 0 10px; }
+.swap-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--hairline); background: transparent; border-radius: 32px; padding: 5px 12px; font-family: var(--font-display); font-weight: 700; font-size: 9px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); }
+.swap-btn:hover { border-color: var(--ink); color: var(--ink); }
+.swap-btn svg { width: 12px; height: 12px; }
+.seg { display: flex; gap: 8px; margin-bottom: 16px; }
+.seg button { flex: 1; height: 42px; border: 1px solid var(--hairline); background: transparent; border-radius: 32px; font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); }
+.seg button:hover { border-color: var(--ink); color: var(--ink); }
+.seg button.active { background: var(--ink); border-color: var(--ink); color: var(--canvas); }
+.btn-primary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 50px; border: 0; border-radius: 32px; background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; transition: opacity .2s ease; }
+.btn-primary:hover { opacity: .86; }
+.btn-primary svg { width: 15px; height: 15px; }
+.btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--ink); border-radius: 32px; background: transparent; color: var(--ink); padding: 10px 16px; font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 1.8px; text-transform: uppercase; white-space: nowrap; }
+.btn-ghost:hover { background: var(--ink); color: var(--canvas); }
+.form-error { min-height: 18px; margin: 10px 0 0; font-size: 12px; color: var(--ink); }
+.form-note { margin: 12px 0 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
+
+.result-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; }
+.result-route { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 3.2vw, 46px); line-height: .96; letter-spacing: 1.6px; text-transform: uppercase; overflow-wrap: anywhere; }
+.result-sub { margin-top: 10px; font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); line-height: 1.7; }
+.reco { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 16px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; }
+.reco .label { font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.reco .type { font-family: var(--font-display); font-weight: 700; font-size: clamp(18px, 2vw, 24px); letter-spacing: 1.6px; text-transform: uppercase; line-height: 1; }
+.reco .price { margin-left: auto; font-family: var(--font-display); font-weight: 700; font-size: clamp(26px, 2.6vw, 36px); letter-spacing: 1px; line-height: 1; }
+.reco .price small { margin-left: 6px; font-family: var(--font-body); font-weight: 400; font-size: 10px; letter-spacing: .4px; color: var(--muted); }
+.reco .delta { width: 100%; margin: 0; font-size: 11px; color: var(--muted); line-height: 1.6; }
+.plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.plan { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 20px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; }
+.plan.recommended { border-color: var(--ink); }
+.plan-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.plan-type { font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.plan-price { font-family: var(--font-display); font-weight: 700; font-size: 28px; letter-spacing: 1px; line-height: 1; white-space: nowrap; }
+.plan-title { font-size: 14px; font-weight: 700; line-height: 1.55; }
+.plan-legs { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 1px; color: var(--muted); }
+.plan-legs .leg { border: 1px solid var(--hairline); border-radius: 32px; padding: 4px 9px; color: var(--ink); white-space: nowrap; }
+.plan-legs .leg.ground { border-style: dashed; color: var(--muted); }
+.plan-breakdown { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--hairline); font-size: 11px; line-height: 1.6; color: var(--muted); }
+.plan-breakdown b { color: var(--ink); font-weight: 700; }
+
+.chart-panel { margin-top: 16px; padding: 20px 20px 12px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; }
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.chart-head h4 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+.chart-head span { font-size: 10px; letter-spacing: .4px; color: var(--muted); }
+.chart-svg { display: block; width: 100%; height: auto; }
+.chart-svg text { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+
+.rail-panel { margin-top: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; }
+.rail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.rail-head h4 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+.rail-head span { font-size: 10px; color: var(--muted); letter-spacing: .4px; }
+.rail-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 78px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--hairline); }
+.rail-row:first-of-type { border-top: 0; }
+.rail-row .train { font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: 1px; }
+.rail-row .time { display: block; font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: .6px; line-height: 1.15; }
+.rail-row .station { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail-row .dur { font-size: 10px; color: var(--muted); text-align: center; white-space: nowrap; }
+.rail-row .price { text-align: right; font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: .6px; white-space: nowrap; }
+.rail-row .price small { display: block; font-family: var(--font-body); font-weight: 400; font-size: 9px; color: var(--muted); letter-spacing: .2px; }
+.rail-note { margin: 8px 0 0; font-size: 10px; line-height: 1.65; color: var(--muted); }
+
+/* ---------- destinations ---------- */
+.dest-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 36px 0 24px; }
+.dest-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--hairline); background: transparent; border-radius: 32px; padding: 8px 16px; font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); }
+.chip:hover { border-color: var(--ink); color: var(--ink); }
+.chip.active { background: var(--ink); border-color: var(--ink); color: var(--canvas); }
+.dest-layout { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 24px; align-items: start; }
+.dest-left, .dest-right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.dest-map-card { padding: 20px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; }
+.dest-map-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.dest-map-head h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 1.6px; text-transform: uppercase; }
+.dest-map-head span { font-size: 10px; color: var(--muted); }
+.dest-map-wrap { border: 1px solid var(--hairline); border-radius: 16px; overflow: hidden; background: var(--canvas); }
+#dest-map { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }
+#dest-map .grid line { stroke: var(--grid); stroke-width: .35; }
+#dest-map .block { fill: var(--grid); stroke: none; }
+#dest-map .route { fill: none; stroke: var(--ink); stroke-width: .9; stroke-dasharray: 2 2; stroke-linecap: round; stroke-linejoin: round; }
+#dest-map .pin { cursor: pointer; outline: none; }
+#dest-map .pin circle { fill: var(--surface); stroke: var(--muted); stroke-width: .7; transition: fill .15s ease, stroke .15s ease; }
+#dest-map .pin.selected circle { fill: var(--ink); stroke: var(--ink); }
+#dest-map .pin:hover circle { stroke: var(--ink); stroke-width: 1.3; }
+#dest-map .pin:focus-visible circle { stroke: var(--ink); stroke-width: 1.8; }
+#dest-map .num { fill: var(--canvas); font-family: var(--font-display); font-weight: 700; font-size: 3.1px; text-anchor: middle; pointer-events: none; }
+#dest-map .pin-label { fill: var(--muted); font-size: 3.2px; font-weight: 600; paint-order: stroke; stroke: var(--canvas); stroke-width: 1.3px; stroke-linejoin: round; pointer-events: none; }
+#dest-map .pin-label.selected { fill: var(--ink); }
+.dest-attrs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.attr-chip { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 12px; text-align: left; background: transparent; border: 1px solid var(--hairline); border-radius: 16px; color: var(--ink); }
+.attr-chip:hover { border-color: var(--ink); }
+.attr-chip.active { border-color: var(--ink); background: var(--canvas); }
+.attr-chip .mark { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 32px; border: 1px solid var(--muted); display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 10px; }
+.attr-chip.active .mark { background: var(--ink); border-color: var(--ink); color: var(--canvas); }
+.attr-chip strong { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.attr-chip small { display: block; margin-top: 2px; font-size: 9.5px; color: var(--muted); letter-spacing: .2px; }
+.dest-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.dest-title { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 4vw, 58px); line-height: .96; letter-spacing: 1.6px; text-transform: uppercase; }
+.dest-tagline { margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.dest-meta { margin: 10px 0 0; font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); line-height: 1.8; }
+.dest-meta b { color: var(--ink); font-weight: 700; }
+.weather-now { display: flex; align-items: center; gap: 16px; }
+.weather-icon { width: 44px; height: 44px; flex: 0 0 auto; }
+.weather-now strong { display: block; font-family: var(--font-display); font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: 1px; }
+.weather-now span { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); }
+.weather-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.weather-day { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 10px 4px; border: 1px solid var(--hairline); border-radius: 16px; text-align: center; }
+.weather-day .wd-day { font-family: var(--font-display); font-weight: 700; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.weather-day .wd-date { font-size: 9px; color: var(--muted); }
+.weather-day .wd-icon { width: 22px; height: 22px; margin: 4px 0 2px; }
+.weather-day strong { font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: .4px; line-height: 1.1; }
+.weather-day small { font-size: 10px; color: var(--muted); }
+.weather-day em { font-style: normal; font-size: 9px; color: var(--muted); letter-spacing: .1px; }
+.weather-note { margin: 10px 0 0; font-size: 10px; line-height: 1.65; color: var(--muted); }
+.weather-fallback { display: flex; align-items: flex-start; gap: 14px; }
+.weather-fallback strong { display: block; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 1.8px; text-transform: uppercase; }
+.weather-fallback p { margin: 8px 0 0; font-size: 12px; line-height: 1.8; color: var(--muted); }
+.dest-days { display: grid; gap: 12px; }
+.day-card { padding: 16px 18px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; }
+.day-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.day-no { font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.day-head strong { font-size: 13px; }
+.day-hours { margin-left: auto; font-size: 9px; letter-spacing: .6px; color: var(--muted); white-space: nowrap; }
+.day-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.day-items li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding-top: 10px; border-top: 1px solid var(--hairline); }
+.day-time { font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: 1px; color: var(--muted); padding-top: 1px; }
+.day-item-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.day-item-head strong { font-size: 13px; font-weight: 700; }
+.day-tags { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+.day-tags em { font-style: normal; font-size: 9px; color: var(--muted); border: 1px solid var(--hairline); border-radius: 32px; padding: 1px 7px; white-space: nowrap; }
+.day-item p { margin: 5px 0 0; font-size: 12px; line-height: 1.75; color: var(--muted); }
+.day-photo { display: flex; align-items: flex-start; gap: 6px; margin-top: 5px; font-size: 11px; line-height: 1.65; color: var(--ink); }
+.day-photo svg { flex: 0 0 auto; width: 11px; height: 11px; margin-top: 3px; }
+.dest-extras { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.extra-card { padding: 18px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; }
+.extra-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.extra-head svg { width: 15px; height: 15px; }
+.extra-head h4 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 1.8px; text-transform: uppercase; }
+.extra-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.extra-list li { position: relative; padding-left: 12px; }
+.extra-list li::before { content: ""; position: absolute; left: 0; top: .78em; width: 4px; height: 1px; background: currentColor; }
+.food-cols { display: grid; gap: 14px; }
+.food-cols h5 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 700; font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+.food-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.food-cols li { display: flex; flex-direction: column; gap: 1px; }
+.food-cols strong { font-size: 12px; font-weight: 700; line-height: 1.4; }
+.food-cols span { font-size: 10.5px; line-height: 1.55; color: var(--muted); }
+
+/* ---------- playbook ---------- */
+.playbook { position: relative; overflow: hidden; }
+.playbook-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.playbook .wrap { position: relative; z-index: 2; }
+.play-list { margin-top: 44px; border-top: 1px solid var(--hairline); }
+.play-row { display: grid; grid-template-columns: 72px minmax(0, .9fr) minmax(0, 1.5fr); gap: 24px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--hairline); }
+.play-no { font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 2px; color: var(--muted); }
+.play-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 2.2vw, 30px); letter-spacing: 1.6px; line-height: .96; text-transform: uppercase; }
+.play-name small { display: block; margin-top: 8px; font-family: var(--font-body); font-weight: 400; font-size: 12px; letter-spacing: 0; color: var(--muted); text-transform: none; }
+.play-desc { margin: 0; font-size: 13px; line-height: 1.85; color: var(--muted); }
+.play-desc b { color: var(--ink); font-weight: 700; }
+.play-note { margin: 24px 0 0; font-size: 11px; line-height: 1.7; color: var(--muted); }
+
+/* ---------- data ---------- */
+.data-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 44px; }
+.data-card { padding: 20px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; break-inside: avoid; }
+.data-card .k { margin-bottom: 12px; font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.data-card .v { font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: 1.6px; line-height: 1; text-transform: uppercase; }
+.data-card p { margin: 10px 0 0; font-size: 11.5px; line-height: 1.75; color: var(--muted); }
+.data-note { margin: 24px 0 0; max-width: 900px; font-size: 11px; line-height: 1.8; color: var(--muted); }
+
+/* ---------- footer ---------- */
+.footer { padding: 36px 0; background: var(--canvas); border-top: 1px solid var(--hairline); }
+.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.footer-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: 2.4px; text-transform: uppercase; }
+.footer-brand svg { width: 24px; height: 24px; }
+.footer small { font-size: 10.5px; line-height: 1.7; color: var(--muted); }
+.footer-actions { display: flex; align-items: center; gap: 8px; }
+.footer .btn-ghost { height: 38px; padding: 0 14px; font-size: 9px; }
+.footer .btn-ghost svg { width: 13px; height: 13px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1080px) {
+  .planner-grid { grid-template-columns: 1fr; }
+  .dest-layout { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .data-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .wrap { width: calc(100% - 32px); }
+  .nav-inner { width: calc(100% - 32px); gap: 12px; }
+  .nav .print-btn span { display: none; }
+  .nav .print-btn { padding: 9px 11px; }
+  .hero-content { padding: 112px 0 120px; }
+  .hero-lede { font-size: 14px; }
+  .hero-telemetry { width: calc(100% - 32px); padding-bottom: 20px; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .hero-stats { gap: 26px; }
+  .manifesto { min-height: 72svh; }
+  .manifesto-content { padding: 96px 0; }
+  .plan-grid { grid-template-columns: 1fr; }
+  .dest-extras { grid-template-columns: 1fr; }
+  .dest-attrs { grid-template-columns: 1fr 1fr; }
+  .attr-chip { padding: 8px 9px; gap: 8px; }
+  .attr-chip strong { font-size: 12px; }
+  .play-row { grid-template-columns: 44px minmax(0, 1fr); gap: 8px 14px; padding: 20px 0; }
+  .play-desc { grid-column: 2; }
+  .weather-days { gap: 4px; }
+  .weather-day { padding: 8px 2px; border-radius: 12px; }
+  .weather-day strong { font-size: 13px; }
+  .rail-row { grid-template-columns: 52px minmax(0, 1fr) 56px minmax(0, 1fr) auto; gap: 6px; }
+  .rail-row .train { font-size: 11px; }
+  .rail-row .price { font-size: 13px; }
+  .field-row { grid-template-columns: 1fr 1fr; }
+  .panel, .dest-map-card { padding: 16px; }
+  .data-grid { grid-template-columns: 1fr; }
+  .footer-inner { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- print ---------- */
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  :root, html[data-theme] {
+    --canvas: #ffffff; --surface: #ffffff; --hairline: #e0e0e8; --ink: #000000; --muted: #5a5a5f;
+    --accent: #000000; --accent-ink: #ffffff; --surface-2: #ffffff; --line-strong: #6b6b6b; --mute-2: #5a5a5f; --grid: rgba(0, 0, 0, .08);
+  }
+  html { scroll-behavior: auto; }
+  body { background: #ffffff !important; color: #000000 !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .nav, .no-print, button, .dest-chips, .hero-cta, .ghost-link, .dest-toolbar, .hero-scroll, .footer-actions { display: none !important; }
+  .wrap { width: 100%; }
+  .hero { min-height: 0 !important; height: auto !important; display: block !important; background: #000000 !important; color: #ffffff !important; padding: 0 !important; }
+  .hero-art { position: absolute !important; inset: 0 !important; }
+  .hero-content { padding: 44px 0 28px !important; justify-content: flex-start !important; }
+  .hero h1 { font-size: 46px !important; }
+  .hero h1, .hero-cn, .hero-lede, .hero-eyebrow, .hero-stats b, .hero-stats span, .hero-scroll { color: #ffffff !important; }
+  .hero-telemetry { padding: 0 0 18px !important; position: relative !important; }
+  .manifesto { min-height: 0 !important; height: auto !important; display: block !important; }
+  .manifesto-content { padding: 40px 0 !important; }
+  .manifesto h2 { font-size: 42px !important; }
+  .section { padding: 28px 0 !important; border-top: 1px solid #e0e0e8 !important; }
+  .panel, .plan, .chart-panel, .rail-panel, .dest-map-card, .dest-right .panel, .day-card, .extra-card, .data-card, .reco, .plan-grid, .day-card, .chart-panel { break-inside: avoid; }
+  .plan, .panel, .chart-panel, .rail-panel, .dest-map-card, .day-card, .extra-card, .data-card, .reco { background: #ffffff !important; border-color: #e0e0e8 !important; }
+  .planner-grid { grid-template-columns: 1fr !important; margin-top: 24px !important; }
+  .planner-form { display: none !important; }
+  .plan-grid { grid-template-columns: 1fr 1fr !important; }
+  .dest-layout { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+  .dest-extras { grid-template-columns: 1fr !important; }
+  .dest-toolbar { margin: 12px 0 !important; }
+  .dest-map-wrap { max-height: 84mm; }
+  #dest-map { max-height: 84mm; }
+  .chart-svg { max-height: 74mm; }
+  .display { font-size: 40px !important; }
+  .data-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .playbook-art, .manifesto-art { opacity: 1 !important; }
+  .play-row { break-inside: avoid; }
+  .footer { padding: 18px 0 !important; }
+  a { text-decoration: none !important; }
+}
+
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav" aria-label="主导航">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#top" aria-label="ROAMFLY 首页">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="6" transform="rotate(-28 16 16)" stroke="currentColor" stroke-width="1.4"/><circle cx="16" cy="16" r="4" fill="currentColor"/><circle cx="27.5" cy="8" r="1.8" fill="currentColor"/></svg>
+      <span>ROAMFLY</span>
+    </a>
+    <div class="nav-links">
+      <a href="#planner">Planner</a>
+      <a href="#destinations">Destinations</a>
+      <a href="#playbook">Playbook</a>
+      <a href="#data">Data</a>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="icon-btn no-print" id="theme-toggle" aria-label="切换亮色主题" aria-pressed="false">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <button type="button" class="print-btn no-print" id="print-btn" aria-label="打印或导出 PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4V9h16v9h-3M7 14h10v7H7z"/></svg>
+        <span>Print / PDF</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <svg class="hero-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="heroPlanet" cx="50%" cy="8%" r="80%">
+        <stop offset="0%" stop-color="#5a5a5f"/>
+        <stop offset="32%" stop-color="#242424"/>
+        <stop offset="68%" stop-color="#111111"/>
+        <stop offset="100%" stop-color="#000000"/>
+      </radialGradient>
+      <linearGradient id="heroRim" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="42%" stop-color="#ffffff" stop-opacity=".55"/>
+        <stop offset="62%" stop-color="#ffffff" stop-opacity=".85"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="900" fill="#000000"/>
+    <g class="starfield" data-count="90"></g>
+    <ellipse cx="720" cy="1600" rx="1220" ry="920" fill="url(#heroPlanet)"/>
+    <ellipse cx="720" cy="1600" rx="1220" ry="920" fill="none" stroke="url(#heroRim)" stroke-width="1.6"/>
+    <path class="trajectory" d="M 980 710 C 1090 560, 1190 390, 1285 210 S 1370 90, 1415 36" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.1" stroke-dasharray="2 7"/>
+    <circle cx="980" cy="710" r="3.4" fill="#ffffff"/>
+    <circle cx="1415" cy="36" r="2.8" fill="#ffffff"/>
+    <path d="M0 0 L18 5 L0 10 L4 5 Z" transform="translate(1322 128) rotate(-38)" fill="#ffffff" opacity=".9"/>
+  </svg>
+  <div class="hero-content">
+    <p class="hero-eyebrow">ROAMFLY / ORBITAL ITINERARIES</p>
+    <h1>Turn every layover into a journey.</h1>
+    <p class="hero-cn">把中转，变成旅程。</p>
+    <p class="hero-lede">一次搜索，同时比较直飞、中转、多玩一程、回旋镖与开口程。绕一下，可能更便宜，还能多玩一座城。</p>
+    <a class="hero-cta" href="#planner">Plan your route
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+  <div class="hero-telemetry">
+    <div class="hero-stats">
+      <div><b>05</b><span>Plays</span></div>
+      <div><b id="stat-cities">20</b><span>Cities</span></div>
+      <div><b>03</b><span>Picks</span></div>
+    </div>
+    <span class="hero-scroll">Scroll to explore ↓</span>
+  </div>
+</header>
+
+<section class="manifesto" aria-labelledby="manifesto-title">
+  <svg class="manifesto-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="manPlanet" cx="35%" cy="10%" r="80%">
+        <stop offset="0%" stop-color="#3a3a3f"/><stop offset="42%" stop-color="#111111"/><stop offset="100%" stop-color="#000000"/>
+      </radialGradient>
+      <linearGradient id="manRim" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/><stop offset="55%" stop-color="#ffffff" stop-opacity=".5"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="900" fill="#000000"/>
+    <g class="starfield" data-count="70"></g>
+    <ellipse cx="1180" cy="1420" rx="840" ry="760" fill="url(#manPlanet)"/>
+    <ellipse cx="1180" cy="1420" rx="840" ry="760" fill="none" stroke="url(#manRim)" stroke-width="1.6"/>
+    <path d="M 520 800 C 780 630, 980 440, 1130 250 S 1280 90, 1320 60" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 7"/>
+    <circle cx="1320" cy="60" r="2.6" fill="#ffffff"/>
+  </svg>
+  <div class="manifesto-content">
+    <p class="hero-eyebrow">Manifesto / 01</p>
+    <h2 id="manifesto-title">Stop flying direct.</h2>
+    <p class="manifesto-copy">别只买直飞。多绕一程，可能更便宜，也可能多出一座城的夜晚。我们不做预订，只把每一种绕法算清楚。</p>
+    <a class="ghost-link" href="#playbook">See the playbook →</a>
+  </div>
+</section>
+
+<main>
+<section class="section planner" id="planner" aria-labelledby="planner-title">
+  <div class="wrap">
+    <p class="eyebrow">Step 01 / Mission Planner</p>
+    <h2 class="display" id="planner-title">Build your route.</h2>
+    <p class="section-lede">输入出发地、目的地和日期，比较直飞、多玩一程、回旋镖与开口程。价格为<strong>示例运价</strong>，已计入机建与燃油；通过本地服务访问时，还会附带 12306 高铁实时价。</p>
+
+    <div class="planner-grid">
+      <form class="panel planner-form" id="planner-form" novalidate>
+        <p class="panel-title"><span>Flight inputs</span><b>示例模型</b></p>
+        <div class="field">
+          <label for="from-city">Origin / 出发地</label>
+          <select id="from-city" name="from"></select>
+        </div>
+        <div class="swap-row">
+          <button type="button" class="swap-btn" id="swap-btn" aria-label="交换出发地与目的地">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>
+            Swap
+          </button>
+        </div>
+        <div class="field">
+          <label for="to-city">Destination / 目的地</label>
+          <select id="to-city" name="to"></select>
+        </div>
+        <div class="seg" role="group" aria-label="行程类型">
+          <button type="button" id="trip-round" data-trip="round" class="active" aria-pressed="true">Round trip</button>
+          <button type="button" id="trip-oneway" data-trip="oneway" aria-pressed="false">One way</button>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="depart-date">Depart / 出发</label>
+            <input type="date" id="depart-date" name="depart">
+          </div>
+          <div class="field return-field">
+            <label for="return-date">Return / 返程</label>
+            <input type="date" id="return-date" name="return">
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="search-btn" style="margin-top:20px">Search routes
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <p class="form-note">机票为示例运价模型，非实时报价。每个实际乘坐的航段各计一次机建与燃油；甩尾 / 弃程不参与推荐。</p>
+      </form>
+
+      <div class="planner-results" aria-live="polite">
+        <div class="result-head">
+          <div>
+            <h3 class="result-route" id="result-route">SHA ⇄ PEK</h3>
+            <div class="result-sub" id="result-sub"></div>
+          </div>
+        </div>
+        <div class="reco" id="reco" hidden></div>
+        <div class="plan-grid" id="plan-grid"></div>
+        <div class="chart-panel" id="chart-panel">
+          <div class="chart-head"><h4>Total cost / person</h4><span>示例数据 · 含机建燃油</span></div>
+          <div id="chart"></div>
+        </div>
+        <div class="rail-panel" id="rail-panel" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section destinations" id="destinations" aria-labelledby="destinations-title">
+  <div class="wrap">
+    <p class="eyebrow">Step 02 / Destination File</p>
+    <h2 class="display" id="destinations-title">Arrive, then explore.</h2>
+    <p class="section-lede">选定目的地，点选想去的景点：左侧地图自动连成顺路路线，右侧排成一日行程，并附上出片指南、天气、特产和特色小吃。</p>
+
+    <div class="dest-toolbar">
+      <div class="dest-chips" id="dest-chips" role="group" aria-label="选择目的地"></div>
+    </div>
+
+    <div class="dest-layout">
+      <div class="dest-left">
+        <div class="dest-map-card">
+          <div class="dest-map-head">
+            <h3 id="dest-map-title">BEIJING / 景点分布</h3>
+            <span>示意图 · 点击圆点加入或移除</span>
+          </div>
+          <div class="dest-map-wrap">
+            <svg id="dest-map" viewBox="0 0 100 100" role="img" aria-label="目的地景点分布示意图"></svg>
+          </div>
+          <div class="dest-attrs" id="dest-attrs" aria-label="可选景点"></div>
+        </div>
+      </div>
+      <div class="dest-right">
+        <div class="panel">
+          <div class="dest-head">
+            <div>
+              <h3 class="dest-title" id="dest-title">BEIJING</h3>
+              <p class="dest-tagline" id="dest-tagline"></p>
+              <p class="dest-meta" id="dest-meta"></p>
+            </div>
+            <button type="button" class="btn-ghost no-print" id="dest-search">Search this destination</button>
+          </div>
+        </div>
+        <div class="panel" id="dest-weather"></div>
+        <div class="dest-days" id="dest-days"></div>
+        <div class="dest-extras">
+          <div class="extra-card" id="dest-photo"></div>
+          <div class="extra-card" id="dest-food"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section playbook" id="playbook" aria-labelledby="playbook-title">
+  <svg class="playbook-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="starfield" data-count="55"></g>
+    <path d="M 0 760 C 360 690, 920 680, 1440 730 L 1440 900 L 0 900 Z" fill="var(--surface)" opacity=".6"/>
+    <path d="M 0 760 C 360 690, 920 680, 1440 730" fill="none" stroke="var(--hairline)" stroke-width="1"/>
+  </svg>
+  <div class="wrap">
+    <p class="eyebrow">Step 03 / Playbook</p>
+    <h2 class="display" id="playbook-title">Five ways to fly.</h2>
+    <p class="section-lede">同一段旅程，不止一种买法。下面是比价模型里的五种结构；高风险玩法默认隐藏，也不参与推荐。</p>
+    <div class="play-list">
+      <div class="play-row">
+        <span class="play-no">01</span>
+        <div class="play-name">Direct<small>直飞 · 基准答案</small></div>
+        <p class="play-desc">A ⇄ B。最省心、最快，也是比价的基准线。<b>适合时间紧、不想折腾的人。</b></p>
+      </div>
+      <div class="play-row">
+        <span class="play-no">02</span>
+        <div class="play-name">Connecting<small>中转 · 经第三城</small></div>
+        <p class="play-desc">A → C → B。用一次中转换更低票价；联程票行李可直挂（以航司为准）。<b>中转至少留 2 小时。</b></p>
+      </div>
+      <div class="play-row">
+        <span class="play-no">03</span>
+        <div class="play-name">Stopover<small>多玩一程 · 经停 2 晚</small></div>
+        <p class="play-desc">A → C → B → A。在中转城市 C 停留两晚，再飞目的地。<b>一张联程票，多玩一座城。</b></p>
+      </div>
+      <div class="play-row">
+        <span class="play-no">04</span>
+        <div class="play-name">Boomerang<small>回旋镖 · 玩 B，C 落地回 A</small></div>
+        <p class="play-desc">A → B → C，地面回 A。B 是真正想玩的城市，C 离家近。<b>两段航班都要实际乘坐。</b></p>
+      </div>
+      <div class="play-row">
+        <span class="play-no">05</span>
+        <div class="play-name">Open-jaw<small>开口程 · 不走回头路</small></div>
+        <p class="play-desc">A → B，地面到 C，C → A。去程和回程落在不同城市。<b>按两张票组合，地面段计入总价。</b></p>
+      </div>
+    </div>
+    <p class="play-note">注：甩尾 / 弃程违反多数航司运输合同，可能导致后续航段作废、里程清零、追偿或拉黑，本页面不展示、不推荐。以上为玩法结构说明，不构成购票或法律建议。</p>
+  </div>
+</section>
+
+<section class="section data" id="data" aria-labelledby="data-title">
+  <div class="wrap">
+    <p class="eyebrow">Step 04 / Data &amp; Limits</p>
+    <h2 class="display" id="data-title">Know what is real.</h2>
+    <p class="section-lede">设计稿保持诚实：哪些是示例，哪些来自实时接口，哪些只是估算，都写在这里。</p>
+    <div class="data-grid">
+      <div class="data-card"><div class="k">Fares / 机票</div><div class="v">Sample</div><p>机票为示例运价模型，不是实时报价。票面、机建、燃油与地面接驳均拆分展示。</p></div>
+      <div class="data-card"><div class="k">Fees / 机建燃油</div><div class="v">¥50 + ¥80/150</div><p>国内：机建 ¥50/航段，燃油 ≤800km ¥80、&gt;800km ¥150。国际/港澳台：机建 ¥90/航段，燃油按距离估算（¥150–¥700）。</p></div>
+      <div class="data-card"><div class="k">Rail / 高铁</div><div class="v">12306</div><p>通过 <code>node server.js</code> 访问时实时查询 12306 高铁票价，仅支持中国内地城市与约 15 天预售期；直接打开文件时为离线示例。</p></div>
+      <div class="data-card"><div class="k">Weather / 天气</div><div class="v">Open-Meteo</div><p>通过本地服务访问时获取目的地实时天气与 5 日预报；离线时显示季节气候参考。出发前请以官方预报为准。</p></div>
+    </div>
+    <p class="data-note">数据边界：机票、行程与部分高铁行为示例数据，仅用于产品原型与设计演示；景点开放时间、预约、门票和交通以官方为准。12306 查询接口不是面向开发者的正式开放 API，仅适合本地原型，请勿高频请求或用于商业产品。</p>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <div class="footer-brand">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="6" transform="rotate(-28 16 16)" stroke="currentColor" stroke-width="1.4"/><circle cx="16" cy="16" r="4" fill="currentColor"/><circle cx="27.5" cy="8" r="1.8" fill="currentColor"/></svg>
+        <span>ROAMFLY</span>
+      </div>
+      <small>Single-file design study · SpaceX-inspired design language · <span id="year">2026</span><br>Not affiliated with SpaceX or Fliggy. 不提供购票服务。</small>
+    </div>
+    <div class="footer-actions">
+      <a class="btn-ghost" href="#top">Back to top ↑</a>
+      <button type="button" class="btn-ghost no-print" id="print-btn-footer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4V9h16v9h-3M7 14h10v7H7z"/></svg>
+        Print / PDF
+      </button>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var fmt = function (n) { return '¥' + Math.round(n).toLocaleString('en-US'); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  function dateStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function addDays(s, n) { var p = s.split('-').map(Number); var d = new Date(p[0], p[1] - 1, p[2]); d.setDate(d.getDate() + n); return dateStr(d); }
+  var TODAY = dateStr(new Date());
+  function cnDate(s) { if (!s) return ''; var p = s.split('-').map(Number); return p[1] + '月' + p[2] + '日'; }
+
+  var ICON = {
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+    food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v8a3 3 0 0 0 6 0V3M9 11v10M16 3c-1.8 2.2-2 5-2 8h4c0-3-.2-5.8-2-8ZM16 11v10"/></svg>'
+  };
+
+  // ---------- cities & sample pricing ----------
+  var CITIES = {
+    SHA: { name: '上海', en: 'SHANGHAI', lat: 31.23, lng: 121.47, cn: true },
+    PEK: { name: '北京', en: 'BEIJING', lat: 39.90, lng: 116.40, cn: true },
+    CAN: { name: '广州', en: 'GUANGZHOU', lat: 23.13, lng: 113.26, cn: true },
+    SZX: { name: '深圳', en: 'SHENZHEN', lat: 22.54, lng: 114.06, cn: true },
+    CTU: { name: '成都', en: 'CHENGDU', lat: 30.57, lng: 104.07, cn: true },
+    CKG: { name: '重庆', en: 'CHONGQING', lat: 29.56, lng: 106.55, cn: true },
+    XIY: { name: '西安', en: "XI'AN", lat: 34.34, lng: 108.94, cn: true },
+    HGH: { name: '杭州', en: 'HANGZHOU', lat: 30.27, lng: 120.15, cn: true },
+    XMN: { name: '厦门', en: 'XIAMEN', lat: 24.48, lng: 118.09, cn: true },
+    SYX: { name: '三亚', en: 'SANYA', lat: 18.25, lng: 109.51, cn: true },
+    TYO: { name: '东京', en: 'TOKYO', lat: 35.68, lng: 139.69, cn: false },
+    OSA: { name: '大阪', en: 'OSAKA', lat: 34.69, lng: 135.50, cn: false },
+    BKK: { name: '曼谷', en: 'BANGKOK', lat: 13.76, lng: 100.50, cn: false },
+    SIN: { name: '新加坡', en: 'SINGAPORE', lat: 1.35, lng: 103.82, cn: false },
+    TSN: { name: '天津', en: 'TIANJIN', lat: 39.34, lng: 117.36, cn: true },
+    TNA: { name: '济南', en: 'JINAN', lat: 36.65, lng: 117.12, cn: true },
+    NKG: { name: '南京', en: 'NANJING', lat: 32.06, lng: 118.80, cn: true },
+    HAK: { name: '海口', en: 'HAIKOU', lat: 20.04, lng: 110.32, cn: true },
+    KMG: { name: '昆明', en: 'KUNMING', lat: 25.04, lng: 102.71, cn: true },
+    CGO: { name: '郑州', en: 'ZHENGZHOU', lat: 34.75, lng: 113.62, cn: true }
+  };
+  var CITY_ORDER = ['SHA', 'PEK', 'CAN', 'SZX', 'CTU', 'CKG', 'XIY', 'HGH', 'XMN', 'SYX', 'TYO', 'OSA', 'BKK', 'SIN', 'TSN', 'TNA', 'NKG', 'HAK', 'KMG', 'CGO'];
+  var GROUND_NEAR = {
+    PEK: ['TSN', 'TNA'], SHA: ['NKG', 'HGH'], CAN: ['SZX', 'XMN'], SZX: ['CAN', 'XMN'], CTU: ['CKG', 'XIY'], CKG: ['CTU', 'XIY'],
+    XIY: ['CGO', 'CKG'], HGH: ['NKG', 'SHA'], XMN: ['CAN', 'SZX'], SYX: ['HAK', 'CAN'], TYO: ['OSA'], OSA: ['TYO'],
+    TSN: ['PEK', 'TNA'], TNA: ['TSN', 'PEK'], NKG: ['SHA', 'HGH'], HAK: ['SYX', 'CAN'], CGO: ['XIY', 'CTU'], KMG: ['CTU', 'CKG'], BKK: [], SIN: []
+  };
+  var STOP_HUBS = {
+    PEK: ['CTU', 'XIY'], SHA: ['HGH', 'XMN'], CAN: ['XMN', 'SYX'], SZX: ['XMN', 'CAN'], CTU: ['CKG', 'XIY'], CKG: ['CTU', 'XIY'],
+    XIY: ['CTU', 'CKG'], HGH: ['SHA', 'XMN'], XMN: ['HGH', 'CAN'], SYX: ['CAN', 'XMN'], TYO: ['OSA', 'BKK'], OSA: ['TYO', 'BKK'],
+    BKK: ['SIN', 'TYO'], SIN: ['BKK', 'TYO'], TSN: ['SHA', 'HGH'], TNA: ['SHA', 'HGH'], NKG: ['SHA', 'HGH'], HAK: ['CAN', 'XMN'],
+    KMG: ['CTU', 'CKG'], CGO: ['XIY', 'CTU']
+  };
+
+  function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function distKm(a, b) {
+    var A = CITIES[a], B = CITIES[b], R = 6371, toRad = Math.PI / 180;
+    var dLat = (B.lat - A.lat) * toRad, dLng = (B.lng - A.lng) * toRad;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(A.lat * toRad) * Math.cos(B.lat * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.sqrt(s));
+  }
+  function isDomestic(a, b) { return CITIES[a].cn && CITIES[b].cn; }
+  function flightFee(a, b) {
+    var km = distKm(a, b);
+    if (isDomestic(a, b)) { var fuel = km <= 800 ? 80 : 150; return { airport: 50, fuel: fuel, total: 50 + fuel }; }
+    var f = km <= 1500 ? 150 : km <= 3500 ? 300 : km <= 7000 ? 500 : 700;
+    return { airport: 90, fuel: f, total: 90 + f };
+  }
+  function oneWayFare(a, b) {
+    var km = distKm(a, b), base = 120 + km * 0.35;
+    if (!isDomestic(a, b)) base *= 1.35;
+    var key = [a, b].sort().join('-'), factor = 0.86 + (hash(key) % 26) / 100;
+    return Math.max(260, Math.round(base * factor / 10) * 10);
+  }
+  function flightMinutes(a, b) { var km = distKm(a, b); return Math.round(45 + km / 11 + (km > 1500 ? 30 : 0)); }
+  function durText(min) { var h = Math.floor(min / 60), m = Math.round(min % 60); return h ? h + 'h ' + m + 'm' : m + 'm'; }
+  function groundInfo(a, b) {
+    var km = distKm(a, b);
+    return { mode: km <= 500 ? '高铁' : km <= 1500 ? '高铁/巴士' : '巴士/渡轮', cost: Math.max(60, Math.round((50 + km * 0.28) / 10) * 10), minutes: Math.round(25 + km / 90 * 60) };
+  }
+  function makeFlight(from, to, fare) { return { kind: 'flight', from: from, to: to, fare: fare != null ? fare : oneWayFare(from, to), fee: flightFee(from, to) }; }
+  function makeGround(from, to) { var g = groundInfo(from, to); return { kind: 'ground', from: from, to: to, cost: g.cost, minutes: g.minutes, mode: g.mode }; }
+  function finalize(type, typeLabel, title, legs) {
+    var airfare = 0, airport = 0, fuel = 0, ground = 0, minutes = 0;
+    legs.forEach(function (l) {
+      if (l.kind === 'flight') { airfare += l.fare; airport += l.fee.airport; fuel += l.fee.fuel; minutes += flightMinutes(l.from, l.to); }
+      else { ground += l.cost; minutes += l.minutes; }
+    });
+    return { type: type, typeLabel: typeLabel, title: title, legs: legs, airfare: airfare, airport: airport, fuel: fuel, ground: ground, total: airfare + airport + fuel + ground, minutes: minutes };
+  }
+  function buildPlans(q) {
+    var A = q.from, B = q.to, rt = q.trip === 'round', plans = [];
+    if (rt) {
+      plans.push(finalize('direct', 'Direct', '直飞往返 · ' + CITIES[A].name + ' ⇄ ' + CITIES[B].name, [makeFlight(A, B), makeFlight(B, A)]));
+    } else {
+      plans.push(finalize('direct', 'Direct', '直飞 · ' + CITIES[A].name + ' → ' + CITIES[B].name, [makeFlight(A, B)]));
+      var oneHubs = (STOP_HUBS[B] || []).filter(function (c) { return c !== A && c !== B; });
+      if (oneHubs.length) {
+        var H = oneHubs[0];
+        plans.push(finalize('connecting', 'Connecting', '中转 · 经' + CITIES[H].name, [makeFlight(A, H, Math.round(oneWayFare(A, H) * 0.92 / 10) * 10), makeFlight(H, B, Math.round(oneWayFare(H, B) * 0.92 / 10) * 10)]));
+      }
+    }
+    if (rt) {
+      var hubs = (STOP_HUBS[B] || []).filter(function (c) { return c !== A && c !== B; });
+      if (hubs.length) {
+        var C = hubs[0];
+        plans.push(finalize('stopover', 'Stopover', '多玩一程 · 经停' + CITIES[C].name + ' 2 晚', [makeFlight(A, C, Math.round(oneWayFare(A, C) * 0.86 / 10) * 10), makeFlight(C, B, Math.round(oneWayFare(C, B) * 0.86 / 10) * 10), makeFlight(B, A, Math.round(oneWayFare(B, A) * 0.86 / 10) * 10)]));
+      }
+      var nearA = (GROUND_NEAR[A] || []).filter(function (c) { return c !== B && c !== A; });
+      if (nearA.length) {
+        var G = nearA[0];
+        plans.push(finalize('boomerang', 'Boomerang', '回旋镖 · 玩' + CITIES[B].name + '，' + CITIES[G].name + '落地回' + CITIES[A].name, [makeFlight(A, B), makeFlight(B, G), makeGround(G, A)]));
+      }
+      var nearB = (GROUND_NEAR[B] || []).filter(function (c) { return c !== A && c !== B; });
+      if (nearB.length) {
+        var D = nearB[0];
+        plans.push(finalize('openjaw', 'Open-jaw', '开口程 · ' + CITIES[B].name + '进，' + CITIES[D].name + '出', [makeFlight(A, B), makeGround(B, D), makeFlight(D, A)]));
+      }
+    }
+    plans.sort(function (x, y) { return x.total - y.total; });
+    return plans;
+  }
+
+  // ---------- planner rendering ----------
+  var plannerState = { trip: 'round' };
+
+  function fillCitySelects() {
+    var html = CITY_ORDER.map(function (id) { return '<option value="' + id + '">' + CITIES[id].name + ' ' + id + ' / ' + CITIES[id].en + '</option>'; }).join('');
+    $('#from-city').innerHTML = html;
+    $('#to-city').innerHTML = html;
+    $('#from-city').value = 'SHA';
+    $('#to-city').value = 'PEK';
+    $('#stat-cities').textContent = pad(CITY_ORDER.length);
+    $('#depart-date').min = TODAY;
+    $('#return-date').min = TODAY;
+    $('#depart-date').value = addDays(TODAY, 7);
+    $('#return-date').value = addDays(TODAY, 12);
+    $('#year').textContent = TODAY.slice(0, 4);
+  }
+
+  function readQuery() {
+    var from = $('#from-city').value, to = $('#to-city').value;
+    var depart = $('#depart-date').value || addDays(TODAY, 7);
+    var ret = $('#return-date').value || addDays(depart, 5);
+    if (plannerState.trip === 'round' && ret <= depart) { ret = addDays(depart, 3); $('#return-date').value = ret; }
+    return { from: from, to: to, trip: plannerState.trip, depart: depart, return: ret };
+  }
+
+  function renderPlans(q, plans) {
+    var A = CITIES[q.from], B = CITIES[q.to];
+    $('#result-route').textContent = q.from + ' ' + (q.trip === 'round' ? '⇄' : '→') + ' ' + q.to;
+    $('#result-sub').textContent = A.name + ' ' + A.en + ' → ' + B.name + ' ' + B.en + ' / ' + cnDate(q.depart) + (q.trip === 'round' ? ' → ' + cnDate(q.return) : '') + ' / ' + plans.length + ' PLANS / SAMPLE FARES';
+    var best = plans[0], direct = plans.filter(function (p) { return p.type === 'direct'; })[0];
+    var delta;
+    if (direct && best !== direct) delta = '比直飞省 ' + fmt(direct.total - best.total) + ' · 含机建燃油 · 示例数据';
+    else delta = '直飞是当前最便宜的方案 · 含机建燃油 · 示例数据';
+    $('#reco').innerHTML = '<span class="label">Recommended</span><span class="type">' + best.typeLabel + '</span><span class="price">' + fmt(best.total) + '<small>/ person</small></span><p class="delta">' + esc(best.title) + ' · ' + delta + '</p>';
+    $('#reco').hidden = false;
+    $('#plan-grid').innerHTML = plans.map(function (p, i) {
+      var legs = p.legs.map(function (l) {
+        var isG = l.kind === 'ground';
+        return '<span class="leg' + (isG ? ' ground' : '') + '">' + l.from + ' → ' + l.to + (isG ? ' · ' + l.mode : '') + '</span>';
+      }).join('<span class="arrow">→</span>');
+      var bd = '票面 <b>' + fmt(p.airfare) + '</b> · 机建 <b>' + fmt(p.airport) + '</b> · 燃油 <b>' + fmt(p.fuel) + '</b>' + (p.ground ? ' · 地面 <b>' + fmt(p.ground) + '</b>' : '') + ' · 合计 <b>' + fmt(p.total) + '</b>';
+      return '<article class="plan' + (i === 0 ? ' recommended' : '') + '"><div class="plan-top"><span class="plan-type">' + p.typeLabel + '</span><span class="plan-price">' + fmt(p.total) + '</span></div><h4 class="plan-title">' + esc(p.title) + '</h4><div class="plan-legs">' + legs + '</div><div class="plan-breakdown">' + bd + '</div></article>';
+    }).join('');
+    renderChart(plans);
+    loadRail(q);
+  }
+
+  function renderChart(plans) {
+    var W = 600, H = 250, left = 62, right = 584, top = 34, bottom = 204;
+    var maxV = Math.max.apply(null, plans.map(function (p) { return p.total; }));
+    var topScale = maxV * 1.18, n = plans.length, slot = (right - left) / n, bw = Math.min(78, slot * 0.5);
+    var svg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="各玩法总价对比柱状图，示例数据">';
+    for (var g = 0; g <= 4; g++) {
+      var v = topScale * g / 4, y = bottom - (bottom - top) * (g / 4);
+      svg += '<line x1="' + left + '" y1="' + y.toFixed(1) + '" x2="' + right + '" y2="' + y.toFixed(1) + '" stroke="var(--grid)" stroke-width="1"/>';
+      if (g > 0) svg += '<text x="' + (left - 9) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + fmt(v) + '</text>';
+    }
+    svg += '<line x1="' + left + '" y1="' + bottom + '" x2="' + right + '" y2="' + bottom + '" stroke="var(--hairline)" stroke-width="1"/>';
+    plans.forEach(function (p, i) {
+      var x = left + slot * i + (slot - bw) / 2, h = Math.max(2, (bottom - top) * p.total / topScale), y = bottom - h;
+      var fill = i === 0 ? 'var(--ink)' : (i === 1 ? 'var(--muted)' : (i === 2 ? 'var(--mute-2)' : 'var(--line-strong)'));
+      svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + fill + '"><title>' + p.typeLabel + ' ' + fmt(p.total) + '</title></rect>';
+      svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">' + fmt(p.total) + '</text>';
+      svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (bottom + 18) + '" text-anchor="middle" font-size="11" fill="var(--muted)" letter-spacing=".4">' + p.typeLabel.toUpperCase() + '</text>';
+    });
+    svg += '</svg>';
+    $('#chart').innerHTML = svg;
+  }
+
+  var SAMPLE_TRAINS = {
+    'SHA-PEK': [
+      { trainNo: 'G532', departTime: '06:31', arriveTime: '12:18', duration: '05:47', fromStation: '上海虹桥', toStation: '北京南', secondClass: 576 },
+      { trainNo: 'G2', departTime: '06:43', arriveTime: '11:32', duration: '04:49', fromStation: '上海虹桥', toStation: '北京南', secondClass: 661 },
+      { trainNo: 'G4', departTime: '07:00', arriveTime: '11:37', duration: '04:37', fromStation: '上海', toStation: '北京南', secondClass: 667 }
+    ]
+  };
+  function sampleTrains(a, b) {
+    var key = a + '-' + b;
+    if (SAMPLE_TRAINS[key]) return SAMPLE_TRAINS[key];
+    var base = oneWayFare(a, b), h = hash(key), dep = ['07:12', '09:05', '13:40'];
+    return dep.map(function (t, i) {
+      var p = t.split(':').map(Number), mins = Math.round(flightMinutes(a, b) * (1.65 + i * 0.22)), total = p[0] * 60 + p[1] + mins;
+      return { trainNo: 'G' + (100 + (h + i * 37) % 800), departTime: t, arriveTime: pad(Math.floor(total / 60) % 24) + ':' + pad(total % 60), duration: pad(Math.floor(mins / 60)) + ':' + pad(mins % 60), fromStation: CITIES[a].name + '站', toStation: CITIES[b].name + '站', secondClass: Math.max(120, Math.round(base * (0.95 + i * 0.06) / 1)) };
+    });
+  }
+  function renderRailRows(panel, head, trains, q, note) {
+    var rows = trains.slice(0, 5).map(function (t) {
+      var price = t.secondClass != null ? t.secondClass : (t.firstClass != null ? t.firstClass : t.priceFrom);
+      return '<div class="rail-row"><span class="train">' + esc(t.trainNo) + '</span><div><span class="time">' + esc(t.departTime) + '</span><span class="station">' + esc(t.fromStation || CITIES[q.from].name) + '</span></div><span class="dur">' + esc(t.duration) + '</span><div><span class="time">' + esc(t.arriveTime) + '</span><span class="station">' + esc(t.toStation || CITIES[q.to].name) + '</span></div><span class="price">' + fmt(price || 0) + '<small>' + (t.secondClass != null ? '二等座' : '一等座') + '</small></span></div>';
+    }).join('');
+    panel.innerHTML = head + rows + '<p class="rail-note">' + esc(note) + '</p>';
+  }
+  function loadRail(q) {
+    var panel = $('#rail-panel');
+    if (!panel) return;
+    if (!isDomestic(q.from, q.to)) { panel.hidden = true; panel.innerHTML = ''; return; }
+    panel.hidden = false;
+    var head = '<div class="rail-head"><h4>Live rail / 12306</h4><span>' + CITIES[q.from].name + ' → ' + CITIES[q.to].name + ' / ' + q.depart + '</span></div>';
+    if (!/^https?:$/.test(location.protocol)) {
+      renderRailRows(panel, head, sampleTrains(q.from, q.to), q, '离线示例数据 · 通过 node server.js 访问可查 12306 实时票价');
+      return;
+    }
+    panel.innerHTML = head + '<p class="rail-note">正在查询 12306 实时票价…</p>';
+    fetch('/api/trains?from=' + encodeURIComponent(q.from) + '&to=' + encodeURIComponent(q.to) + '&date=' + encodeURIComponent(q.depart))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || j.error) { renderRailRows(panel, head, sampleTrains(q.from, q.to), q, '12306 未返回实时数据（' + ((j && j.message) || '请求失败') + '），以下为离线示例。'); return; }
+        var trains = (j.trains || []).slice(0, 5);
+        if (!trains.length) { renderRailRows(panel, head, sampleTrains(q.from, q.to), q, '该日期没有查到符合条件的高铁，以下为离线示例。'); return; }
+        var d = new Date(j.fetchedAt);
+        renderRailRows(panel, head, trains, q, '来源 12306 · 更新于 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' · 火车票无 机建燃油 · 以官方为准');
+      })
+      .catch(function () { renderRailRows(panel, head, sampleTrains(q.from, q.to), q, '实时查询不可用，以下为离线示例。'); });
+  }
+
+  function runPlanner() {
+    var q = readQuery();
+    var err = $('#form-error');
+    if (q.from === q.to) { err.textContent = '出发地和目的地不能相同，请换一个城市。'; return; }
+    if (q.trip === 'round' && q.return <= q.depart) { err.textContent = '返程日期需要晚于出发日期。'; return; }
+    err.textContent = '';
+    var plans = buildPlans(q);
+    plannerState.last = { q: q, plans: plans };
+    renderPlans(q, plans);
+  }
+
+  // ---------- destination data ----------
+  var DESTS = {
+    PEK: {
+      name: '北京', en: 'BEIJING', tagline: '红墙、胡同与皇家园林，一座适合慢慢读的城。', days: 3, bestSeason: '4–5 月 / 9–10 月',
+      climate: '12 月寒冷干燥，约 -6~4°C，羽绒服 + 防风帽；室内暖气足，穿脱方便。',
+      photo: ['故宫红墙：上午 9–10 点侧光，人物靠墙站 1/3 处', '景山万春亭：日落前 1 小时俯拍中轴线', '胡同：下午 4 点后侧逆光，拍走路抓拍', '穿搭：米白/黑色大衣 + 一条亮色围巾'],
+      specialties: [['稻香村点心', '认准“三禾”标志'], ['北京烤鸭', '真空装选老字号'], ['茯苓饼', '轻甜不腻'], ['兔儿爷', '手作伴手礼']],
+      snacks: [['炸酱面', '老店手擀面更筋道'], ['豆汁焦圈', '第一次少量尝试'], ['卤煮火烧', '重口味慎点'], ['糖葫芦', '冬天街边来一串']],
+      attrs: [
+        ['故宫', 48, 46, 2.5, '¥60', '午门进、神武门出；提前 7 天官方预约，周一闭馆。', '太和殿侧檐 + 红墙，上午顺光；避开中轴人流。'],
+        ['景山公园', 48, 37, 1, '¥2', '故宫神武门出来过马路就是；登万春亭看中轴线。', '日落前 1 小时俯拍紫禁城，金光铺在屋顶上。'],
+        ['什刹海', 30, 28, 1.5, '免费', '傍晚沿湖走，胡同里找家小馆；冬天可看冰面。', '银锭桥拍湖面与钟鼓楼，蓝调时刻最出片。'],
+        ['南锣鼓巷', 62, 30, 1, '免费', '主街商业化，往两侧帽儿胡同、雨儿胡同钻。', '胡同灰墙与红灯笼，侧逆光拍走路抓拍。'],
+        ['天坛', 52, 66, 2, '¥15', '早上看本地人晨练；祈年殿单独购票。', '祈年殿蓝瓦红柱，上午 9 点前侧光；仰拍避人。'],
+        ['颐和园', 18, 34, 3, '¥30', '地铁 4 号线北宫门进；昆明湖游船看体力。', '十七孔桥日落、苏州街水巷；穿浅色更衬湖景。']
+      ]
+    },
+    SHA: {
+      name: '上海', en: 'SHANGHAI', tagline: '梧桐区、老弄堂与陆家嘴，一天能走完古今。', days: 3, bestSeason: '3–5 月 / 9–11 月',
+      climate: '12 月湿冷，约 3~10°C，体感比北方冷；带防风外套和舒服的鞋。',
+      photo: ['外滩蓝调时刻（日落后 20–40 分钟）拍陆家嘴', '武康大楼：下午侧光 + 梧桐树影', '田子坊：窄弄堂纵深感，抬头找招牌', '穿搭：法式复古/纯色风衣，配咖啡杯或报纸'],
+      specialties: [['蝴蝶酥', '国际饭店门口排队'], ['大白兔奶糖', '经典伴手礼'], ['梨膏糖', '老城隍庙老字号'], ['上海牌咖啡', '复古罐装']],
+      snacks: [['生煎包', '底脆汁多，趁热吃'], ['小笼包', '南翔馒头店或本地老店'], ['葱油拌面', '早餐来一碗'], ['排骨年糕', '甜咸酱汁是灵魂']],
+      attrs: [
+        ['外滩', 64, 40, 1.5, '免费', '清晨人少；晚上看万国建筑亮灯，走到北外滩更开阔。', '蓝调时刻从外滩拍陆家嘴三件套；长焦压缩更震撼。'],
+        ['武康路', 30, 56, 1.5, '免费', '从武康大楼出发，安福路、五原路一路逛小店。', '武康大楼转角用广角，下午 3–5 点侧光；梧桐树影很加分。'],
+        ['上海博物馆', 48, 48, 2.5, '免费', '人民广场；特展需预约，周一闭馆。', '馆内不适合摆拍，专注看展；门口广场黄昏好看。'],
+        ['豫园', 58, 60, 1.5, '¥40', '园林 + 城隍庙商圈；早上开门先去九曲桥。', '九曲桥与湖心亭，清晨人少；红墙花窗做前景。'],
+        ['田子坊', 44, 64, 1, '免费', '弄堂小店密集，晚上氛围更好；周末人多。', '窄弄堂用纵深感，抬头拍晾衣杆和招牌。'],
+        ['陆家嘴', 70, 44, 1.5, '免费', '上海中心/环球金融中心观光厅看日落；滨江步道免费。', '日落前 1 小时上高楼，拍外滩与黄浦江弯道。']
+      ]
+    },
+    CTU: {
+      name: '成都', en: 'CHENGDU', tagline: '茶馆、火锅与熊猫，成都的慢是正经事。', days: 3, bestSeason: '3–6 月 / 9–11 月',
+      climate: '12 月阴冷潮湿，约 4~10°C，很少下雪；带防水外套和暖宝宝。',
+      photo: ['武侯祠红墙竹影：早上 10 点前，光斑落在红墙上', '人民公园茶社：拍盖碗茶、铜壶与竹椅', '锦里夜景：灯笼亮起后，大光圈虚化人群', '穿搭：新中式/米色系，和红墙竹影最搭'],
+      specialties: [['郫县豆瓣酱', '川菜灵魂，认准地理标志'], ['火锅底料', '牛油手工底料更香'], ['张飞牛肉', '真空装好带'], ['竹叶青茶', '成都茶馆同款']],
+      snacks: [['钟水饺', '红油微甜'], ['龙抄手', '清汤/红汤都行'], ['担担面', '小碗才地道'], ['三大炮', '糯米甜品，现场制作'], ['兔头', '麻辣重口，慎点']],
+      attrs: [
+        ['宽窄巷子', 36, 42, 1.5, '免费', '早上 9 点前人少；主街看看就好，旁边小通巷更好逛。', '青砖灰瓦门头，早上侧光；拍茶馆里盖碗茶的手。'],
+        ['人民公园', 42, 50, 1.5, '免费', '鹤鸣茶社喝盖碗茶、采耳；周末相亲角很热闹。', '竹椅、铜壶、阳光穿过梧桐，拍生活感特写。'],
+        ['武侯祠', 28, 66, 2, '¥50', '红墙夹道必拍；和锦里挨着，可连着逛。', '红墙竹影是经典机位，早上 10 点前光斑最好。'],
+        ['锦里', 27, 72, 1.5, '免费', '晚上灯笼亮起最热闹；小吃略贵，浅尝即可。', '夜晚灯笼与古街，用大光圈虚化人群。'],
+        ['大熊猫基地', 66, 18, 3, '¥55', '务必早上 7:30–8:00 到，熊猫上午最活跃；地铁 3 号线转接驳。', '拍熊猫别开闪光灯；带长焦，快门调快。'],
+        ['春熙路/太古里', 56, 44, 1.5, '免费', '逛街 + 看裸眼 3D 大屏；晚上火锅排队前先来逛。', '太古里古今同框，IFS 熊猫爬墙仰拍。']
+      ]
+    },
+    XIY: {
+      name: '西安', en: "XI'AN", tagline: '十三朝古都，城墙内外都是故事。', days: 3, bestSeason: '3–5 月 / 9–11 月',
+      climate: '12 月干冷，约 -3~7°C，偶有风沙；羽绒服 + 润唇膏。',
+      photo: ['大雁塔：傍晚在广场拍倒影与晚霞', '城墙：永宁门段日落，垛口做前景', '大唐不夜城：亮灯后拍灯笼长廊，避开正脸顶光', '穿搭：汉服/新中式或纯色大衣，红墙灰砖都衬'],
+      specialties: [['德懋恭水晶饼', '老字号点心'], ['腊牛肉', '真空包装好带'], ['稠酒', '桂花甜酒'], ['皮影', '手作伴手礼']],
+      snacks: [['肉夹馍', '腊汁肉肥瘦相间'], ['羊肉泡馍', '自己掰馍更有仪式感'], ['凉皮', '麻酱/油泼都好吃'], ['甑糕', '红枣糯米甜口'], ['biangbiang面', '宽面配油泼辣子']],
+      attrs: [
+        ['兵马俑', 86, 42, 3, '¥120', '市区坐地铁 9 号线转公交/景区直通车；请讲解或租讲解器。', '一号坑全景用广角；馆内光线暗，别开闪光灯。'],
+        ['华清宫', 82, 32, 2, '¥120', '和兵马俑同线，可安排同一天；看《长恨歌》演出需另购票。', '骊山 + 唐宫建筑，傍晚拍剪影。'],
+        ['西安城墙', 46, 44, 2, '¥54', '永宁门登城，租自行车环一段；傍晚看落日。', '城墙垛口当前景，拍夕阳下的城楼；穿运动鞋。'],
+        ['回民街', 40, 40, 1.5, '免费', '主街偏游客，往洒金桥、大皮院走更地道。', '夜晚招牌霓虹与蒸汽，拍烟火气。'],
+        ['钟鼓楼', 46, 37, 1, '¥30', '晚上亮灯后最漂亮；不必登楼，广场看就行。', '蓝调时刻拍车流光轨与钟楼。'],
+        ['陕西历史博物馆', 54, 48, 2.5, '免费', '需提前预约，周一闭馆；何家村窖藏必看。', '馆内以看展为主，租讲解器。']
+      ]
+    },
+    HGH: {
+      name: '杭州', en: 'HANGZHOU', tagline: '半城山水半城湖，适合把步子放慢。', days: 2, bestSeason: '3–5 月 / 9–11 月',
+      climate: '12 月湿冷，约 2~10°C；西湖边风大，围巾帽子比厚外套更实用。',
+      photo: ['断桥：清晨 7 点前，湖面薄雾 + 逆光剪影', '雷峰塔顶：日落前 1 小时俯拍西湖全景', '龙井茶山：长焦压缩层层茶垄，穿白色最出片', '穿搭：浅色/棉麻/新中式，配一把油纸伞'],
+      specialties: [['西湖龙井', '明前茶最好，认准产区'], ['藕粉', '西湖藕粉冲泡方便'], ['王星记扇子', '老字号手作'], ['西湖绸伞', '好看但偏装饰']],
+      snacks: [['片儿川', '雪菜笋片肉丝面'], ['葱包桧', '压烤的薄饼，甜面酱'], ['定胜糕', '粉色米糕，寓意好'], ['猫耳朵', '形似猫耳的汤面'], ['东坡肉', '配饭很香，偏甜']],
+      attrs: [
+        ['断桥残雪', 42, 36, 1, '免费', '清晨 7 点前到，人少；沿着白堤走到平湖秋月。', '断桥 + 湖面晨雾，长焦压缩；清晨逆光拍剪影。'],
+        ['苏堤春晓', 34, 46, 1.5, '免费', '骑车或步行，春天看桃花；夏天早上来避暑。', '堤上长椅与湖面，拍“人在画中”；日落光最柔。'],
+        ['雷峰塔', 40, 54, 1.5, '¥40', '登塔看西湖全景；傍晚看夕照。', '塔顶俯拍西湖与苏堤，日落前 1 小时。'],
+        ['灵隐寺', 24, 28, 2, '¥75', '飞来峰造像 + 灵隐寺；早上人少，需预约。', '黄墙灰瓦与竹林，穿素色；寺内注意礼仪。'],
+        ['龙井村', 34, 52, 1.5, '免费', '茶园散步，找家茶农喝杯龙井；周末交通堵，早去。', '茶山梯田用长焦压缩，穿白色/浅色。'],
+        ['河坊街', 52, 58, 1.5, '免费', '晚上逛，和南宋御街连着；小吃浅尝。', '古街灯笼与老字号招牌，夜晚拍暖光。']
+      ]
+    },
+    TYO: {
+      name: '东京', en: 'TOKYO', tagline: '霓虹与神社并行，干净、克制又好玩。', days: 4, bestSeason: '3–4 月 / 10–11 月',
+      climate: '12 月干冷，约 3~12°C；东京室内暖气足，穿脱方便的大衣 + 围巾。',
+      photo: ['浅草寺：早上 8 点前，雷门大灯笼 + 五重塔', '东京塔：芝公园仰拍，蓝调时刻亮灯', '涩谷：路口慢门拍人潮，或 Shibuya Sky 日落', '穿搭：日系简约/风衣/和服，素色在霓虹里更耐看'],
+      specialties: [['白色恋人', '北海道伴手礼'], ['东京香蕉', '机场限定包装'], ['药妆', '松本清/大国药妆'], ['招财猫', '浅草手作']],
+      snacks: [['章鱼烧', '银座/浅草老店'], ['鲷鱼烧', '现烤红豆馅'], ['拉面', '一兰/本地排队店'], ['寿司', '早市或回转寿司'], ['可丽饼', '原宿街头']],
+      attrs: [
+        ['浅草寺', 60, 30, 2, '免费', '早上 8 点前人少；雷门大灯笼必拍，仲见世通小吃多。', '雷门大灯笼 + 浅草寺五重塔，上午顺光；和服很搭。'],
+        ['东京晴空塔', 70, 32, 1.5, '¥2100', '提前网上买票；日落前 1 小时上塔看东京全景。', '塔下仰拍 + 隅田川，蓝调时刻。'],
+        ['秋叶原', 56, 38, 1.5, '免费', '动漫电器街，免税店多；周日步行街。', '霓虹招牌与二次元元素，夜景。'],
+        ['银座', 55, 48, 1.5, '免费', '逛百货 + 文具店；周末步行街。', '银座街头建筑与橱窗，穿精致一些。'],
+        ['东京塔', 44, 50, 1.5, '¥1200', '塔下拍照免费；芝公园机位最经典。', '芝公园仰拍东京塔，蓝调时刻亮灯。'],
+        ['涩谷', 30, 52, 1.5, '免费', '十字路口看人潮；Shibuya Sky 看日落需预约。', 'Shibuya Sky 日落机位，或路口慢门拍人潮。']
+      ]
+    }
+  };
+  var DEST_IDS = Object.keys(DESTS);
+  var destState = { city: 'PEK', selected: {}, weather: {} };
+
+  function destSet(id) {
+    if (!destState.selected[id]) {
+      var set = new Set();
+      DESTS[id].attrs.slice(0, 4).forEach(function (_, i) { set.add(i); });
+      destState.selected[id] = set;
+    }
+    return destState.selected[id];
+  }
+
+  function renderDestChips() {
+    $('#dest-chips').innerHTML = DEST_IDS.map(function (id) {
+      return '<button type="button" class="chip' + (id === destState.city ? ' active' : '') + '" data-dest="' + id + '" aria-pressed="' + (id === destState.city) + '">' + esc(DESTS[id].name) + ' / ' + esc(DESTS[id].en) + '</button>';
+    }).join('');
+  }
+
+  function renderDest() {
+    var id = destState.city, d = DESTS[id], set = destSet(id), sel = Array.from(set).sort(function (a, b) { return a - b; });
+    $$('#dest-chips .chip').forEach(function (b) { var on = b.dataset.dest === id; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+    $('#dest-map-title').textContent = d.en + ' / 景点分布';
+    $('#dest-title').textContent = d.name + ' / ' + d.en;
+    $('#dest-tagline').textContent = d.tagline;
+    $('#dest-meta').innerHTML = '建议 <b>' + d.days + '</b> 天 · 最佳季节 <b>' + esc(d.bestSeason) + '</b> · 已选 <b>' + sel.length + '</b> 个景点，排成 <b>' + Math.ceil(sel.length / 3) + '</b> 天';
+    renderDestMap(id);
+    renderDestAttrs(id);
+    renderDestDays(id);
+    renderDestExtras(id);
+    loadWeather(id);
+  }
+
+  function renderDestMap(id) {
+    var d = DESTS[id], set = destSet(id), selected = Array.from(set).sort(function (a, b) { return a - b; });
+    var svg = $('#dest-map');
+    if (!svg) return;
+    var grid = '';
+    for (var i = 10; i < 100; i += 10) grid += '<line x1="' + i + '" y1="0" x2="' + i + '" y2="100"/><line x1="0" y1="' + i + '" x2="100" y2="' + i + '"/>';
+    var blocks = '<rect class="block" x="6" y="8" width="26" height="17" rx="3"/><rect class="block" x="68" y="9" width="25" height="15" rx="3"/><rect class="block" x="7" y="66" width="19" height="24" rx="3"/><rect class="block" x="69" y="69" width="24" height="20" rx="3"/>';
+    var routePts = selected.map(function (i) { var a = d.attrs[i]; return a[1] + ',' + a[2]; }).join(' ');
+    var route = selected.length > 1 ? '<polyline class="route" points="' + routePts + '"/>' : '';
+    var placed = [], pins = '', labels = '';
+    d.attrs.forEach(function (a, i) {
+      var on = set.has(i), order = selected.indexOf(i) + 1, x = a[1], y = a[2], r = on ? 3.0 : 2.0;
+      pins += '<g class="pin' + (on ? ' selected' : '') + '" data-att="' + i + '" tabindex="0" role="button" aria-label="' + esc(a[0]) + (on ? '，已选，序号 ' + order : '，未选') + '">' +
+        '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"></circle>' + (on ? '<text class="num" x="' + x + '" y="' + (y + 1.1) + '">' + order + '</text>' : '') +
+        '<title>' + esc(a[0]) + ' · ' + esc(a[4]) + ' · 建议 ' + a[3] + ' 小时</title></g>';
+      var fs = 3.2, lw = a[0].length * fs + 1.4, lh = 4.2;
+      var cands = [
+        { x: x + r + 1.5, y: y - lh / 2 }, { x: x - r - 1.5 - lw, y: y - lh / 2 },
+        { x: x + r + 1.5, y: y - r - lh - 0.5 }, { x: x + r + 1.5, y: y + r + 0.5 },
+        { x: x - r - 1.5 - lw, y: y - r - lh - 0.5 }, { x: x - r - 1.5 - lw, y: y + r + 0.5 },
+        { x: x - lw / 2, y: y - r - lh - 1 }, { x: x - lw / 2, y: y + r + 1 },
+        { x: x - lw / 2, y: y - r - lh * 2 - 2 }, { x: x - lw / 2, y: y + r + lh + 2 }
+      ];
+      var pos = cands[0];
+      for (var k = 0; k < cands.length; k++) {
+        var c = cands[k];
+        var hitLabel = placed.some(function (p) { return !(c.x + lw + 1.2 < p.x || c.x > p.x + p.w + 1.2 || c.y + lh + 1 < p.y || c.y > p.y + p.h + 1); });
+        var hitPin = d.attrs.some(function (other, j) {
+          if (j === i) return false;
+          var or = set.has(j) ? 3.0 : 2.0, ox = other[1], oy = other[2];
+          return !(c.x + lw + 0.8 < ox - or - 0.8 || c.x > ox + or + 0.8 || c.y + lh + 0.8 < oy - or - 0.8 || c.y > oy + or + 0.8);
+        });
+        if (!hitLabel && !hitPin) { pos = c; break; }
+      }
+      placed.push({ x: pos.x, y: pos.y, w: lw, h: lh });
+      labels += '<text class="pin-label' + (on ? ' selected' : '') + '" x="' + pos.x.toFixed(1) + '" y="' + (pos.y + fs * 0.92).toFixed(1) + '">' + esc(a[0]) + '</text>';
+    });
+    svg.innerHTML = '<rect width="100" height="100" fill="var(--canvas)"></rect><g class="grid">' + grid + '</g>' + blocks + route + pins + labels;
+  }
+
+  function renderDestAttrs(id) {
+    var d = DESTS[id], set = destSet(id);
+    $('#dest-attrs').innerHTML = d.attrs.map(function (a, i) {
+      var on = set.has(i);
+      return '<button type="button" class="attr-chip' + (on ? ' active' : '') + '" data-att="' + i + '" aria-pressed="' + on + '"><span class="mark">' + (on ? '✓' : '+') + '</span><span><strong>' + esc(a[0]) + '</strong><small>' + esc(a[4]) + ' · ' + a[3] + ' 小时</small></span></button>';
+    }).join('');
+  }
+
+  function renderDestDays(id) {
+    var d = DESTS[id], selected = Array.from(destSet(id)).sort(function (a, b) { return a - b; });
+    var days = Math.max(1, Math.ceil(selected.length / 3));
+    var middle = ['主力游玩日', '深度漫游日', '自由探索日'];
+    var html = '';
+    for (var day = 0; day < days; day++) {
+      var items = selected.slice(day * 3, day * 3 + 3);
+      var title = days === 1 ? '一日精华' : day === 0 ? '抵达日 · 轻松开局' : day === days - 1 ? '松弛收尾' : middle[Math.min(middle.length - 1, day - 1)];
+      var times = day === 0 ? ['10:30', '14:30', '18:30'] : ['09:00', '13:30', '17:30'];
+      var hours = 0;
+      var rows = items.map(function (idx, k) {
+        var a = d.attrs[idx];
+        hours += a[3];
+        return '<li><span class="day-time">' + times[k] + '</span><div><div class="day-item-head"><strong>' + esc(a[0]) + '</strong><span class="day-tags"><em>' + a[3] + ' 小时</em><em>' + esc(a[4]) + '</em></span></div><p>' + esc(a[5]) + '</p><small class="day-photo">' + ICON.camera + '<span>出片：' + esc(a[6]) + '</span></small></div></li>';
+      }).join('');
+      html += '<div class="day-card"><div class="day-head"><span class="day-no">DAY ' + (day + 1) + '</span><strong>' + title + '</strong><span class="day-hours">约 ' + String(Math.round(hours * 10) / 10) + ' 小时</span></div><ol class="day-items">' + rows + '</ol></div>';
+    }
+    $('#dest-days').innerHTML = html;
+  }
+
+  function renderDestExtras(id) {
+    var d = DESTS[id];
+    $('#dest-photo').innerHTML = '<div class="extra-head">' + ICON.camera + '<h4>出片指南 / Photo guide</h4></div><ul class="extra-list">' + d.photo.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+    $('#dest-food').innerHTML = '<div class="extra-head">' + ICON.food + '<h4>特产 &amp; 特色小吃 / Taste</h4></div><div class="food-cols"><div><h5>带得走的特产</h5><ul>' + d.specialties.map(function (s) { return '<li><strong>' + esc(s[0]) + '</strong><span>' + esc(s[1]) + '</span></li>'; }).join('') + '</ul></div><div><h5>必须尝的小吃</h5><ul>' + d.snacks.map(function (s) { return '<li><strong>' + esc(s[0]) + '</strong><span>' + esc(s[1]) + '</span></li>'; }).join('') + '</ul></div></div>';
+  }
+
+  function wIcon(code, cls) {
+    var c = 'class="' + (cls || 'weather-icon') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+    if (code === 0) return '<svg ' + c + '><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>';
+    if (code === 45 || code === 48) return '<svg ' + c + '><path d="M4 9h16M6 13h12M8 17h8"/></svg>';
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return '<svg ' + c + '><path d="M7 15a4 4 0 0 1 .6-7.95A5.5 5.5 0 0 1 18.2 6.5 4.25 4.25 0 0 1 18 15H7ZM9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg>';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '<svg ' + c + '><path d="M7 15a4 4 0 0 1 .6-7.95A5.5 5.5 0 0 1 18.2 6.5 4.25 4.25 0 0 1 18 15H7Z"/><path d="M9 18h.01M12 20h.01M15 18h.01"/></svg>';
+    if (code >= 95) return '<svg ' + c + '><path d="M7 15a4 4 0 0 1 .6-7.95A5.5 5.5 0 0 1 18.2 6.5 4.25 4.25 0 0 1 18 15H7ZM13 16l-2 3.5h3L12 23"/></svg>';
+    return '<svg ' + c + '><path d="M7 18a4 4 0 0 1 .6-7.95A5.5 5.5 0 0 1 18.2 9.5 4.25 4.25 0 0 1 18 18H7Z"/></svg>';
+  }
+  function wLabel(code) {
+    if (code === 0) return '晴';
+    if (code === 1 || code === 2) return '多云';
+    if (code === 3) return '阴';
+    if (code === 45 || code === 48) return '雾';
+    if (code >= 51 && code <= 57) return '毛毛雨';
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return '雨';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '雪';
+    if (code >= 95) return '雷雨';
+    return '多云间晴';
+  }
+  function loadWeather(id) {
+    var host = $('#dest-weather');
+    if (!host) return;
+    var d = DESTS[id], cached = destState.weather[id];
+    if (cached && Date.now() - cached.time < 20 * 60 * 1000) { renderWeather(id, cached.data); return; }
+    if (!/^https?:$/.test(location.protocol)) { renderWeatherFallback(id); return; }
+    host.innerHTML = '<p class="panel-title"><span>Weather / 天气</span><b>Loading</b></p><p class="weather-note">正在获取 ' + esc(d.name) + ' 的实时天气…</p>';
+    fetch('/api/weather?city=' + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (j) {
+      if (destState.city !== id) return;
+      if (!j || !j.ok) { renderWeatherFallback(id); return; }
+      destState.weather[id] = { time: Date.now(), data: j };
+      renderWeather(id, j);
+    }).catch(function () { if (destState.city === id) renderWeatherFallback(id); });
+  }
+  function renderWeather(id, j) {
+    var host = $('#dest-weather'), d = DESTS[id], cur = j.current, daily = j.daily;
+    if (!cur || !daily || !daily.time) { renderWeatherFallback(id); return; }
+    var days = '';
+    for (var i = 0; i < Math.min(5, daily.time.length); i++) {
+      var code = daily.weather_code[i], dt = new Date(daily.time[i] + 'T12:00:00');
+      var wd = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][dt.getDay()];
+      days += '<div class="weather-day"><span class="wd-day">' + (i === 0 ? '今天' : wd) + '</span><span class="wd-date">' + (dt.getMonth() + 1) + '/' + dt.getDate() + '</span>' + wIcon(code, 'wd-icon') + '<strong>' + Math.round(daily.temperature_2m_max[i]) + '°</strong><small>' + Math.round(daily.temperature_2m_min[i]) + '°</small><em>降水 ' + (daily.precipitation_probability_max[i] == null ? '—' : daily.precipitation_probability_max[i] + '%') + '</em></div>';
+    }
+    var t = new Date(j.fetchedAt);
+    host.innerHTML = '<p class="panel-title"><span>Weather / 天气</span><b>Live</b></p><div class="weather-now">' + wIcon(cur.weather_code) + '<div><strong>' + Math.round(cur.temperature_2m) + '°C</strong><span>' + esc(d.name) + ' · ' + wLabel(cur.weather_code) + ' · 实时天气</span></div></div><div class="weather-days">' + days + '</div><p class="weather-note">天气数据来自 Open-Meteo · 更新于 ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' · 出发前请再看一次预报</p>';
+  }
+  function renderWeatherFallback(id) {
+    var host = $('#dest-weather'), d = DESTS[id];
+    if (!host || !d) return;
+    host.innerHTML = '<p class="panel-title"><span>Weather / 天气</span><b>Climate reference</b></p><div class="weather-fallback">' + wIcon(2) + '<div><strong>季节气候参考</strong><p>' + esc(d.climate) + '</p></div></div><p class="weather-note">实时天气需通过本地服务访问；当前显示季节气候参考，出发前请以官方预报为准。</p>';
+  }
+  function toggleAttr(i) {
+    var id = destState.city, set = destSet(id);
+    if (set.has(i)) { if (set.size <= 1) { return; } set.delete(i); }
+    else { if (set.size >= 8) { return; } set.add(i); }
+    renderDest();
+  }
+  function switchDest(id) { if (!DESTS[id]) return; destState.city = id; renderDest(); }
+
+  // ---------- theme, stars, nav ----------
+  function initTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem('roamfly-theme'); } catch (e) { /* file:// */ }
+    var param = null;
+    try { param = new URLSearchParams(location.search).get('theme'); } catch (e) { /* ignore */ }
+    var theme = (param === 'light' || param === 'dark') ? param : (saved === 'light' ? 'light' : 'dark');
+    applyTheme(theme, false);
+  }
+  function applyTheme(theme, save) {
+    document.documentElement.setAttribute('data-theme', theme);
+    var btn = $('#theme-toggle');
+    if (btn) {
+      btn.setAttribute('aria-label', theme === 'dark' ? '切换到亮色主题' : '切换到暗色主题');
+      btn.setAttribute('aria-pressed', String(theme === 'light'));
+    }
+    if (save) { try { localStorage.setItem('roamfly-theme', theme); } catch (e) { /* ignore */ } }
+  }
+  function initStars() {
+    $$('.starfield').forEach(function (g) {
+      var count = Number(g.getAttribute('data-count') || 60);
+      var seed = count * 9301 + 49297;
+      function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+      for (var i = 0; i < count; i++) {
+        var c = document.createElementNS(SVGNS, 'circle');
+        c.setAttribute('cx', (rnd() * 1440).toFixed(1));
+        c.setAttribute('cy', (rnd() * 620).toFixed(1));
+        c.setAttribute('r', (0.35 + rnd() * 1.25).toFixed(2));
+        c.setAttribute('fill', '#ffffff');
+        c.setAttribute('opacity', (0.18 + rnd() * 0.62).toFixed(2));
+        if (rnd() > 0.72) { c.setAttribute('class', 'star'); c.style.animationDelay = (rnd() * 4).toFixed(2) + 's'; }
+        g.appendChild(c);
+      }
+    });
+  }
+  function initNav() {
+    var nav = $('#nav');
+    function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 40); }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  // ---------- events & init ----------
+  function bindEvents() {
+    $('#planner-form').addEventListener('submit', function (e) { e.preventDefault(); runPlanner(); });
+    $$('.seg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        plannerState.trip = b.dataset.trip;
+        $$('.seg button').forEach(function (x) { var on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); });
+        $('.return-field').style.visibility = plannerState.trip === 'round' ? 'visible' : 'hidden';
+        if (plannerState.last) runPlanner();
+      });
+    });
+    $('#swap-btn').addEventListener('click', function () {
+      var a = $('#from-city').value; $('#from-city').value = $('#to-city').value; $('#to-city').value = a;
+      if (plannerState.last) runPlanner();
+    });
+    $('#depart-date').addEventListener('change', function () {
+      var dep = this.value; if (!dep) return;
+      if ($('#return-date').value && $('#return-date').value <= dep) $('#return-date').value = addDays(dep, 3);
+    });
+    $('#theme-toggle').addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme');
+      applyTheme(cur === 'dark' ? 'light' : 'dark', true);
+    });
+    ['#print-btn', '#print-btn-footer'].forEach(function (sel) { var el = $(sel); if (el) el.addEventListener('click', function () { window.print(); }); });
+    $('#dest-chips').addEventListener('click', function (e) { var b = e.target.closest('[data-dest]'); if (b) switchDest(b.dataset.dest); });
+    $('#dest-attrs').addEventListener('click', function (e) { var b = e.target.closest('[data-att]'); if (b) toggleAttr(Number(b.dataset.att)); });
+    $('#dest-map').addEventListener('click', function (e) { var b = e.target.closest('[data-att]'); if (b) toggleAttr(Number(b.dataset.att)); });
+    $('#dest-map').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var b = e.target.closest('[data-att]'); if (!b) return; e.preventDefault(); toggleAttr(Number(b.dataset.att));
+    });
+    $('#dest-search').addEventListener('click', function () {
+      var id = destState.city;
+      $('#to-city').value = id;
+      if ($('#from-city').value === id) $('#from-city').value = id === 'SHA' ? 'PEK' : 'SHA';
+      $('#trip-round').click();
+      var dep = addDays(TODAY, 7), nights = Math.max(1, Math.min(6, DESTS[id].days));
+      $('#depart-date').value = dep; $('#return-date').value = addDays(dep, nights);
+      runPlanner();
+      $('#planner').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  function init() {
+    fillCitySelects();
+    initStars();
+    initNav();
+    initTheme();
+    renderDestChips();
+    renderDest();
+    bindEvents();
+    runPlanner();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>

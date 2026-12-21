@@ -1,0 +1,12 @@
+# secrets
+.env
+*_key*.txt
+
+# deps & build artifacts (dist is kept tracked so the app runs without building)
+app/node_modules/
+
+# local tools / temp files
+tools/
+_*
+*.log
+Thumbs.db
