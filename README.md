@@ -6,6 +6,7 @@
 
 ## 在线访问（GitHub）
 
+- 作者：Paul（GitHub [@1975465282](https://github.com/1975465282)）
 - **GitHub 仓库**：https://github.com/1975465282/roamfly
 - **GitHub Pages 静态演示**：https://1975465282.github.io/roamfly/ （可直接发给朋友）
 
